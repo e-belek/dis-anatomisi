@@ -1,4 +1,4 @@
-# Diş Modeli Atölyesi
+# Diş Anatomisi
 
 Daimi dişlerin (FDI 11–17, 21–27, 31–37, 41–47) 3B modelleri ve yontu aşamaları.
 Diş Protez Teknolojisi programı, Diş Anatomisi ve Morfolojisi dersi için hazırlanmıştır.

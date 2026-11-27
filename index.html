@@ -2,9 +2,9 @@
 <html lang="tr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diş Modeli Atölyesi</title>
+<title>Diş Anatomisi</title>
 <meta name="description" content="Daimi dişlerin 3B modelleri ve yontu aşamaları. Diş Anatomisi ve Morfolojisi dersi için.">
-<meta property="og:title" content="Diş Modeli Atölyesi">
+<meta property="og:title" content="Diş Anatomisi">
 <meta property="og:description" content="Daimi dişlerin 3B modelleri ve yontu aşamaları.">
 <meta name="theme-color" content="#111316">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 4c-3 0-5 3-5 7 0 5 2 7 3 11 1 4 2 7 4 7s2-6 6-6 4 6 6 6 3-3 4-7c1-4 3-6 3-11 0-4-2-7-5-7-3 0-5 2-8 2S11 4 8 4z' fill='%23b3302a'/%3E%3C/svg%3E">
@@ -202,7 +202,7 @@ body.lock { overflow: hidden; }
 
 <div class="app" lang="tr">
   <header>
-    <h1>Diş Modeli Atölyesi</h1>
+    <h1>Diş Anatomisi</h1>
     <div class="sub">Daimi dişler ve yontu aşamaları · model ölçeği 2:1</div>
     <div class="credit">Modeller: University of Dundee, School of Dentistry (CC BY)</div>
   </header>
@@ -227,7 +227,7 @@ body.lock { overflow: hidden; }
     <ol id="steplist" hidden></ol>
     <div class="desc"><h3 id="dtitle"></h3><p id="dtext"></p></div>
     <table class="meas" id="meas"></table>
-    <div id="lmbox"><p class="lmhead">Anatomik işaretler</p><ol class="lmlist" id="lmlist"></ol><p class="lmnote" id="lmnote"></p></div>
+    <div id="lmbox"><p class="lmhead">Anatomik oluşumlar</p><ol class="lmlist" id="lmlist"></ol><p class="lmnote" id="lmnote"></p></div>
   </section>
 
   <div class="view">
@@ -258,23 +258,23 @@ body.lock { overflow: hidden; }
 <script>
 // asama aciklamalari, dosya adindaki asama adina gore (dis basina asama sayisi degisebilir: ust/alt molar ve premolarda 8, on dislerde 7)
 const STAGE_INFO = {
-  blok_cizim: ["Blok ve çizim", "Blok dişin en büyük genişliğine ve boyuna göre hazırlanır. Bukkal yüze bukkalden görülen dış hat, mezial ve distal yüzlere mezialden görülen dış hat çizilir. Orta hat, kronun üçte bir çizgileri ve bloğu çevreleyen servikal hat eklenir."],
+  blok_cizim: ["Blok ve çizim", "Blok, dişin en büyük genişliğine ve boyuna göre hazırlanır. Bukkal yüze bukkalden görülen dış hat, mezial ve distal yüzlere mezialden görülen dış hat çizilir. Orta hat, kronun üçte birlik bölüm çizgileri ve bloğu çevreleyen servikal hat eklenir."],
   birinci_kesim_bukkal: ["Birinci kesim", "Bukkal dış hat boyunca kesilir, servikal hat bütün yüzlerde derinleştirilir. Hedef: en büyük ve servikal meziodistal genişlik, servikale doğru daralma, temas alanlarının yeri."],
-  ikinci_kesim_proksimal: ["İkinci kesim", "Proksimal dış hat boyunca kesilir, servikal hat yeniden derinleştirilir. Hedef: en büyük ve servikal bukkolingual genişlik, bukkal ve lingual konturların yeri."],
-  okluzal_kesim: ["Okluzal kesim", "Okluzalden (ön dişlerde insizalden) görülen dış hat boyunca kesilir; kronun bu yöndeki çevresi belirir."],
-  yuvarlatma: ["Yuvarlatma", "Köşe açıları kaldırılır; bukkal, lingual ve proksimal yüzler (kron ve kök) dışbükey hale getirilir. Okluzal masaya dokunulmaz; üzerine tüberkül uçları ve fossa yerleri nokta olarak işaretlenir. Servikal hat proksimalde okluzale doğru kavis yapar."],
-  ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (merkez oluk, bukkal ve lingual oluklar) ve fossalar oyulur. Tüberküller henüz masa hâlinde; eğimleri bir sonraki aşamada şekillenir."],
+  ikinci_kesim_proksimal: ["İkinci kesim", "Proksimal dış hat boyunca kesilir, servikal hat yeniden derinleştirilir. Hedef: en büyük ve servikal bukkolingual genişlik, bukkal ve lingual kontur yüksekliklerinin yeri."],
+  okluzal_kesim: ["Oklüzal kesim", "Oklüzalden (ön dişlerde insizalden) görülen dış hat boyunca kesilir; kronun bu yöndeki çevresi belirir."],
+  yuvarlatma: ["Yuvarlatma", "Hat ve nokta açıları yuvarlatılır; bukkal, lingual ve proksimal yüzler (kron ve kök) dışbükey hâle getirilir. Oklüzal tablaya dokunulmaz; üzerine tüberkül tepeleri ve fossa yerleri nokta olarak işaretlenir. Servikal hat proksimalde oklüzale doğru kavis yapar."],
+  ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (santral oluk, bukkal ve lingual oluklar) ve fossalar oyulur. Tüberküller henüz oklüzal tabla düzeyinde; eğimleri bir sonraki aşamada şekillenir."],
   anatomik_form: ["Anatomik form", "Arka dişlerde tüberkül sırtları ve eğimleri şekillenir, fossalar tamamlanır; işaret noktaları kaybolur. Ön dişlerde singulum ve lingual fossa şekillenir."],
-  bitmis_dis: ["Bitmiş diş", "İnce ayrıntılar (yardımcı oluklar, pitler, marjinal sırtlar) işlenir, yüzey düzeltilip parlatılır."]};
+  bitmis_dis: ["Bitmiş diş", "İnce ayrıntılar (yardımcı oluklar, çukurcuklar, marjinal sırtlar) işlenir; yüzey düzeltilip parlatılır."]};
 const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
 const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
 const ALL_TEXT = ["Tüm aşamalar yan yana", "Bloktan bitmiş dişe kadar her aşama. Bir aşamaya dokunarak tek başına büyük görebilir, okla ileri geri gidebilirsiniz."];
-const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle bukkal, lingual, mezial, distal ve okluzal görünüşleri karşılaştırın; sürükleyerek serbestçe döndürün."];
+const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle bukkal, lingual, mezial, distal ve oklüzal görünüşleri karşılaştırın; sürükleyerek serbestçe döndürün."];
 // FDI ikinci rakam -> veri adi; hucre genisligi icin ortalama kron MD genisligi (mm)
 const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. küçük azı"],
   ["2_premolar", "2. küçük azı"], ["1_molar", "1. büyük azı"], ["2_molar", "2. büyük azı"], ["3_molar", "3. büyük azı"]];
 const MD = { ust: [0, 8.5, 6.5, 7.5, 7, 6.5, 10, 9, 8.5], alt: [0, 5, 5.5, 7, 7, 7, 11, 10.5, 10] };
-const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Okluzal"]];
+const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Oklüzal"]];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $ = id => document.getElementById(id);
 
@@ -528,7 +528,7 @@ function placeLm() {
 
 // kontrol olculeri (2:1 modelden); asamaya gore ilgili satirlar
 const ROWS = { blok: ["Blok (BL × MD × boy)"], boy: ["Toplam boy"], kron: ["Kron boyu (servikal hatta kadar)"], kok: ["Kök boyu"],
-  md_max: ["En büyük MD genişlik"], md_serv: ["Servikal MD genişlik"], bl_max: ["En büyük BL genişlik"], bl_serv: ["Servikal BL genişlik"] };
+  md_max: ["En büyük meziodistal genişlik"], md_serv: ["Servikal meziodistal genişlik"], bl_max: ["En büyük bukkolingual genişlik"], bl_serv: ["Servikal bukkolingual genişlik"] };
 const STAGE_ROWS = { 1: ["blok", "kron", "kok"], 2: ["boy", "kron", "md_max", "md_serv"], 3: ["boy", "kron", "md_max", "md_serv", "bl_max", "bl_serv"] };
 function measTable(t) {
   const o = OLCU[t.id]; if (!o) return "";
