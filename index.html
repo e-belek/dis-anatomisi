@@ -51,7 +51,7 @@ button:focus-visible { outline: 2px solid var(--wax); outline-offset: 2px; }
 header { grid-area: head; padding-bottom: 18px; }
 h1 { font-family: var(--f-head); font-stretch: 80%; font-weight: 800; font-size: 1.75rem; letter-spacing: -0.01em; line-height: 1; margin: 0; text-wrap: balance; }
 .sub { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
-.credit { color: var(--muted); font-size: 0.7rem; margin-top: 2px; opacity: 0.8; }
+.foot { color: var(--muted); font-size: 0.72rem; padding: 4px max(20px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-bottom, 0px)); }
 
 /* FDI semasi: hucre genisligi dislerin ortalama meziodistal genisligiyle orantili */
 .chart { grid-area: chart; display: flex; flex-direction: column; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
@@ -64,20 +64,12 @@ h1 { font-family: var(--f-head); font-stretch: 80%; font-weight: 800; font-size:
 .arch.alt button { height: 38px; border-radius: 10px 10px 3px 3px; }
 .arch button:hover { background: var(--wax-soft); }
 .arch button[aria-pressed="true"] { background: var(--wax); border-color: var(--wax); color: var(--wax-ink); font-weight: 600; }
-.chart-note { font-size: 0.78rem; color: var(--muted); }
 
 .tooth { padding-top: 16px; display: grid; gap: 10px; }
 .tooth-title { display: flex; align-items: baseline; gap: 12px; }
 .tooth-title h2 { font-family: var(--f-head); font-stretch: 85%; font-weight: 700; font-size: 1.45rem; line-height: 1.1; margin: 0; text-wrap: balance; }
 .fdi { font-family: var(--f-mono); font-weight: 600; font-size: 1.05rem; color: var(--wax); }
-.dims { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 2px 12px; font-size: 0.82rem; margin: 0; }
-.dims span { color: var(--muted); }
-.dims b { font-family: var(--f-mono); font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
-.dims .h { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; text-align: right; }
 
-.modes { display: inline-flex; gap: 0; border: 1px solid var(--ink); border-radius: 999px; padding: 3px; width: max-content; }
-.modes button { border: 0; background: transparent; border-radius: 999px; padding: 7px 16px; cursor: pointer; font-weight: 700; font-size: 0.9rem; }
-.modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
 /* asama listesi */
 .steps { grid-area: steps; padding-top: 18px; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -155,12 +147,13 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .scale { margin-left: auto; font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); pointer-events: none; white-space: nowrap; }
 /* tam ekranda hangi dis oldugu kaybolmasin */
 /* tam ekranda ust serit: 1) dis adi (+ genis ekranda sagda mod secici) 2) mod secici (telefonda) 3) bakis yonleri */
-.tag, .fsmodes { display: none; }
+.tag { display: none; }
+.bar.top { flex-wrap: wrap; }
 .tag { flex: 1 1 auto; min-width: 0; font-family: var(--f-head); font-stretch: 85%; font-weight: 700; font-size: 1.1rem; padding-left: 4px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; order: 1; }
 .tag b { color: var(--wax); font-family: var(--f-mono); font-weight: 600; margin-right: 8px; }
 .fsmodes { order: 2; flex: none; } .fsmodes button { flex: none; padding: 0 14px; }
-.faces { order: 4; } #fs { order: 5; }
+.faces { order: 3; flex: 1 1 auto; } #fs { order: 5; }
 .view.full #fs, .view:fullscreen #fs { order: 3; }
 .view.full .bar.top, .view:fullscreen .bar.top { flex-wrap: wrap; }
 .view.full .tag, .view:fullscreen .tag, .view.full .fsmodes, .view:fullscreen .fsmodes { display: flex; }
@@ -188,13 +181,14 @@ body.lock { overflow: hidden; }
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "chart" "view" "steps"; gap: 0; }
   .view { position: relative; top: auto; height: 70svh; min-height: 420px; margin-top: 16px; }
-  .modes { width: 100%; box-sizing: border-box; } .modes button { flex: 1; }
   .steps ol { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
   .steps li button { grid-template-columns: 26px auto; white-space: nowrap; padding: 6px 10px 6px 4px; border: 1px solid var(--line); border-radius: 999px; }
   .hint { display: none; }
 }
 @media (max-width: 560px) {
   .seg button { padding: 0 4px; font-size: 0.78rem; }
+  .view:not(.full):not(:fullscreen) .fsmodes { flex: 1 1 auto; } .view:not(.full):not(:fullscreen) .fsmodes button { flex: 1 1 0; }
+  .view:not(.full):not(:fullscreen) .faces { order: 6; flex-basis: 100%; max-width: none; }   /* telefonda yonler ikinci satirda */
   .mats button { width: 40px; padding: 0; } .mats .t, .scale .t { display: none; }   /* dar ekranda yalniz renk */
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -203,23 +197,16 @@ body.lock { overflow: hidden; }
 <div class="app" lang="tr">
   <header>
     <h1>Diş Anatomisi</h1>
-    <div class="sub">Daimi dişler ve yontu aşamaları · model ölçeği 2:1</div>
-    <div class="credit">Modeller: University of Dundee, School of Dentistry (CC BY)</div>
+    <div class="sub">Daimi dişler ve yontu aşamaları · model ölçeği 3:1</div>
   </header>
 
   <section class="chart" aria-label="Diş seçimi">
     <div class="chart-sides"><span>Sağ</span><span>Sol</span></div>
     <div class="arch ust" id="arch-ust"></div>
     <div class="arch alt" id="arch-alt"></div>
-    <div class="chart-note">FDI numarasına dokunun. Şema hastaya karşıdan bakılıyormuş gibi çizilmiştir.</div>
 
     <div class="tooth">
       <div class="tooth-title"><h2 id="tname">Diş</h2><span class="fdi" id="tfdi"></span></div>
-      <div class="dims" id="dims"></div>
-      <div class="modes" role="group" aria-label="Görünüm">
-        <button type="button" id="m-full" data-mode="full" aria-pressed="true">Bitmiş diş</button>
-        <button type="button" id="m-stages" data-mode="stages" aria-pressed="false">Aşamalar</button>
-      </div>
     </div>
   </section>
 
@@ -246,12 +233,14 @@ body.lock { overflow: hidden; }
     </div>
     <div class="bar bottom">
       <div class="seg mats" role="group" aria-label="Malzeme" id="mats"></div>
-      <button type="button" class="chip" id="lmtog" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>İşaretler</span></button>
+      <button type="button" class="chip" id="lmtog" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>Oluşumlar</span></button>
       <span class="scale" title="Izgara aralığı 10 mm"><span class="t">ızgara </span>10 mm</span>
     </div>
     <div class="status" id="status">Model yükleniyor…</div>
   </div>
 </div>
+
+<footer class="foot">Modeller: University of Dundee, School of Dentistry (CC BY)</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -275,11 +264,12 @@ const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"
   ["2_premolar", "2. küçük azı"], ["1_molar", "1. büyük azı"], ["2_molar", "2. büyük azı"], ["3_molar", "3. büyük azı"]];
 const MD = { ust: [0, 8.5, 6.5, 7.5, 7, 6.5, 10, 9, 8.5], alt: [0, 5, 5.5, 7, 7, 7, 11, 10.5, 10] };
 const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Oklüzal"]];
+const K = 1.5;   // model olcegi 3:1 (veri dosyalari 2:1)
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $ = id => document.getElementById(id);
 
 // durum: fdi (ornek 16), mode "full"|"stages", stage 0 (tumu) | 1..7, face
-let manifest, fdi = 16, mode = "full", stage = 0, face = "bukkal", LM = {}, OLCU = {}, material = "alci", showLm = true;
+let manifest, fdi = 16, mode = "full", stage = 0, face = "bukkal", LM = {}, OLCU = {}, material = "alci", showLm = false;
 // malzeme: [ad, renk, parlama payi, parlama keskinligi]; ekranda matcap (kil gibi okunur, girinti-cikinti belirgin)
 const MATERIALS = { alci: ["Alçı", () => css("--stone"), 0.05, 10], gri: ["Gri", () => "#b4b8bd", 0.10, 14], mum: ["Kırmızı mum", () => "#b8352d", 0.38, 46] };
 const matcaps = new Map();
@@ -349,7 +339,7 @@ function creased(pos, idx, crease = 40) {
 }
 
 function makeMesh(buf, p, mirror, crease = 40) {
-  let pos = new Float32Array(buf, p.pos, p.nv * 3), idx = new Uint16Array(buf, p.idx, p.ni);
+  let pos = new Float32Array(buf, p.pos, p.nv * 3).map(v => v * K), idx = new Uint16Array(buf, p.idx, p.ni);   // veri 2:1, gosterim 3:1
   if (mirror) { // meziodistal (Y) ayna; ucgen sirasi ters cevrilir ki yuzler disa baksin
     pos = pos.slice(); for (let i = 1; i < pos.length; i += 3) pos[i] = -pos[i];
     idx = idx.slice(); for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
@@ -419,7 +409,7 @@ async function show(refit = true) {
   lmItems = [];
   const L = LM[t.id], host = (mode === "full" || stage === nStages(t)) ? meshes[0] : null;
   if (L && host) lmItems = L.map((e, i) => ({ mesh: host, n: i + 1, ad: e.ad,
-    local: new THREE.Vector3(e.p[0], host.userData.mirror ? -e.p[1] : e.p[1], e.p[2]).sub(host.userData.c) }));
+    local: new THREE.Vector3(e.p[0], host.userData.mirror ? -e.p[1] : e.p[1], e.p[2]).multiplyScalar(K).sub(host.userData.c) }));
   $("lm").innerHTML = lmItems.map(e => `<span tabindex="0" role="button" data-ad="${e.ad}" aria-label="${e.n}. ${e.ad}">${e.n}</span>`).join("");
   paint(); $("status").hidden = true;
 }
@@ -545,7 +535,7 @@ function placeLm() {
   });
 }
 
-// kontrol olculeri (2:1 modelden); asamaya gore ilgili satirlar
+// kontrol olculeri (veri 2:1 modelden; gosterim gercek ve 3:1); asamaya gore ilgili satirlar
 const ROWS = { blok: ["Blok (BL × MD × boy)"], boy: ["Toplam boy"], kron: ["Kron boyu (servikal hatta kadar)"], kok: ["Kök boyu"],
   md_max: ["En büyük meziodistal genişlik"], md_serv: ["Servikal meziodistal genişlik"], bl_max: ["En büyük bukkolingual genişlik"], bl_serv: ["Servikal bukkolingual genişlik"] };
 const STAGE_ROWS = { 1: ["blok", "kron", "kok"], 2: ["boy", "kron", "md_max", "md_serv"], 3: ["boy", "kron", "md_max", "md_serv", "bl_max", "bl_serv"] };
@@ -554,8 +544,8 @@ function measTable(t) {
   const keys = mode === "stages" && STAGE_ROWS[stage] ? STAGE_ROWS[stage] : ["boy", "kron", "kok", "md_max", "md_serv", "bl_max", "bl_serv"];
   const f = v => v.toFixed(1).replace(".", ",");
   const cell = (k, x) => k === "blok" ? o.blok.map(v => f(v * x)).join(" × ") : f(o[k] * x);
-  return `<caption>Kontrol ölçüleri (mm)</caption><thead><tr><th>Ölçü</th><th>Gerçek</th><th class="k">2:1</th><th>3:1</th></tr></thead><tbody>` +
-    keys.map(k => `<tr><th>${ROWS[k][0]}</th><td>${cell(k, 0.5)}</td><td class="k">${cell(k, 1)}</td><td>${cell(k, 1.5)}</td></tr>`).join("") + "</tbody>";
+  return `<caption>Kontrol ölçüleri (mm)</caption><thead><tr><th>Ölçü</th><th>Gerçek</th><th class="k">3:1</th></tr></thead><tbody>` +
+    keys.map(k => `<tr><th>${ROWS[k][0]}</th><td>${cell(k, 0.5)}</td><td class="k">${cell(k, 1.5)}</td></tr>`).join("") + "</tbody>";
 }
 
 // --- arayuz ---
@@ -595,10 +585,7 @@ function sync() {
   document.querySelectorAll(".modes button, .fsmodes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   $("tname").textContent = nameOf(fdi); $("tfdi").textContent = fdi;
   $("tag").innerHTML = `<b>${fdi}</b>${nameOf(fdi)}`;
-  const s = t.parts.tek_parca.size, f = v => v.toFixed(1).replace(".", ",");
-  $("dims").innerHTML = `<span></span><span class="h">BL</span><span class="h">MD</span><span class="h">Boy</span>
-    <span>Model 2:1</span><b>${f(s[0])}</b><b>${f(s[1])}</b><b>${f(s[2])}</b>
-    <span>Gerçek</span><b>${f(s[0] / 2)}</b><b>${f(s[1] / 2)}</b><b>${f(s[2] / 2)}</b>`;
+
   $("steplist").hidden = mode !== "stages";
   $("pager").hidden = mode !== "stages";   // Tumu (0) dahil: 0 <-> 1..7 arasinda gezilir
   if (mode === "stages") {
