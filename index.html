@@ -281,7 +281,7 @@ const $ = id => document.getElementById(id);
 // durum: fdi (ornek 16), mode "full"|"stages", stage 0 (tumu) | 1..7, face
 let manifest, fdi = 16, mode = "full", stage = 0, face = "bukkal", LM = {}, OLCU = {}, material = "alci", showLm = true;
 // malzeme: [ad, renk, parlama payi, parlama keskinligi]; ekranda matcap (kil gibi okunur, girinti-cikinti belirgin)
-const MATERIALS = { alci: ["Alçı", () => css("--stone"), 0.05, 10], gri: ["Gri", () => "#b4b8bd", 0.10, 14] };
+const MATERIALS = { alci: ["Alçı", () => css("--stone"), 0.05, 10], gri: ["Gri", () => "#b4b8bd", 0.10, 14], mum: ["Kırmızı mum", () => "#b8352d", 0.38, 46] };
 const matcaps = new Map();
 function matcap(key) {   // kure resmi: sol ust yumusak ana isik, sagdan dolgu, kenarda hafif isik, malzemeye gore parlama
   const [, col, sp, ex] = MATERIALS[key], hex = col(), id = key + hex;
