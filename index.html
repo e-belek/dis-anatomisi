@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diş Modeli Atölyesi</title>
+<meta name="description" content="Daimi dişlerin 3B modelleri ve yontu aşamaları. Diş Anatomisi ve Morfolojisi dersi için.">
+<meta property="og:title" content="Diş Modeli Atölyesi">
+<meta property="og:description" content="Daimi dişlerin 3B modelleri ve yontu aşamaları.">
+<meta name="theme-color" content="#111316">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M8 4c-3 0-5 3-5 7 0 5 2 7 3 11 1 4 2 7 4 7s2-6 6-6 4 6 6 6 3-3 4-7c1-4 3-6 3-11 0-4-2-7-5-7-3 0-5 2-8 2S11 4 8 4z' fill='%23b3302a'/%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Yerlesim: solda FDI semasi + dis karti + asama listesi + olculer/isaretler; sagda tam boy 3B tabla.
+   Renkler yontu laboratuvarindan: kirmizi modelaj mumu (vurgu), alci (dis), notr gri tezgah. */
+:root {
+  --bg: #eceef1;
+  --panel: #f8f9fb;
+  --ink: #17191d;
+  --muted: #5d636c;
+  --line: #d0d5dc;
+  --wax: #b3302a;
+  --wax-ink: #fbf5f4;
+  --wax-soft: #f2dbd8;
+  --stone: #eadfc6;
+  --stage: #e2e5e9;
+  --grid: #c3c9d0;
+  --f-head: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111316; --panel: #181b1f; --ink: #e7e9ec; --muted: #969ca5; --line: #2a2f35;
+  --wax: #e47a6f; --wax-ink: #111316; --wax-soft: #3b2220; --stone: #dccfb3; --stage: #14171a; --grid: #2a3036; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111316; --panel: #181b1f; --ink: #e7e9ec; --muted: #969ca5; --line: #2a2f35;
+  --wax: #e47a6f; --wax-ink: #111316; --wax-soft: #3b2220; --stone: #dccfb3; --stage: #14171a; --grid: #2a3036; color-scheme: dark }
+
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--wax); outline-offset: 2px; }
+
+.app { min-height: 100%; box-sizing: border-box; display: grid; gap: 0 28px;
+  grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "head view" "chart view" "steps view";
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); padding-block: 20px; }
+
+header { grid-area: head; padding-bottom: 18px; }
+h1 { font-family: var(--f-head); font-stretch: 80%; font-weight: 800; font-size: 1.75rem; letter-spacing: -0.01em; line-height: 1; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.credit { color: var(--muted); font-size: 0.7rem; margin-top: 2px; opacity: 0.8; }
+
+/* FDI semasi: hucre genisligi dislerin ortalama meziodistal genisligiyle orantili */
+.chart { grid-area: chart; display: flex; flex-direction: column; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.chart-sides { display: flex; justify-content: space-between; font-family: var(--f-head); font-stretch: 75%; font-weight: 600; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.arch { display: flex; gap: 2px; align-items: stretch; }
+.arch .mid { width: 2px; background: var(--ink); opacity: 0.55; margin: 0 3px; border-radius: 1px; }
+.arch button { min-width: 0; padding: 0; border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+  font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: center; }
+.arch.ust button { height: 38px; border-radius: 3px 3px 10px 10px; }
+.arch.alt button { height: 38px; border-radius: 10px 10px 3px 3px; }
+.arch button:hover { background: var(--wax-soft); }
+.arch button[aria-pressed="true"] { background: var(--wax); border-color: var(--wax); color: var(--wax-ink); font-weight: 600; }
+.chart-note { font-size: 0.78rem; color: var(--muted); }
+
+.tooth { padding-top: 16px; display: grid; gap: 10px; }
+.tooth-title { display: flex; align-items: baseline; gap: 12px; }
+.tooth-title h2 { font-family: var(--f-head); font-stretch: 85%; font-weight: 700; font-size: 1.45rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.fdi { font-family: var(--f-mono); font-weight: 600; font-size: 1.05rem; color: var(--wax); }
+.dims { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 2px 12px; font-size: 0.82rem; margin: 0; }
+.dims span { color: var(--muted); }
+.dims b { font-family: var(--f-mono); font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
+.dims .h { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; text-align: right; }
+
+.modes { display: inline-flex; gap: 0; border: 1px solid var(--ink); border-radius: 999px; padding: 3px; width: max-content; }
+.modes button { border: 0; background: transparent; border-radius: 999px; padding: 7px 16px; cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.modes button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* asama listesi */
+.steps { grid-area: steps; padding-top: 18px; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.steps li button { width: 100%; display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 10px; text-align: left; background: none; border: 0; padding: 6px 0; cursor: pointer; }
+.steps li button .n { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-family: var(--f-mono); font-size: 0.78rem; }
+.steps li button:hover .n { border-color: var(--wax); }
+.steps li button[aria-pressed="true"] { font-weight: 700; }
+.steps li button[aria-pressed="true"] .n { background: var(--wax); border-color: var(--wax); color: var(--wax-ink); }
+.desc { border-left: 3px solid var(--wax); padding: 2px 0 2px 12px; max-width: 46ch; }
+.desc h3 { font-family: var(--f-head); font-stretch: 85%; font-size: 1.05rem; margin: 0 0 4px; }
+.desc p { margin: 0; font-size: 0.9rem; }
+.source { font-size: 0.75rem; color: var(--muted); max-width: 46ch; }
+.source a { color: var(--wax); }
+
+/* 3B tabla */
+.view { grid-area: view; position: sticky; top: 20px; align-self: start; height: calc(100dvh - 40px); min-height: 480px;
+  border-radius: 14px; overflow: hidden; background: var(--stage); }
+canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.pager { position: absolute; left: 50%; bottom: 64px; z-index: 2; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+.pager button { border: 0; background: transparent; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; }
+.pager button:hover { background: var(--wax-soft); }
+.pager button:disabled { opacity: 0.3; cursor: default; background: transparent; }
+.pager span { font-weight: 700; font-size: 0.88rem; padding: 0 6px; white-space: nowrap; }
+.marks { position: absolute; inset: 0; pointer-events: none; }
+.marks span { position: absolute; transform: translate(-50%, 0); width: 22px; height: 22px; border-radius: 50%; background: var(--panel); border: 1.5px solid var(--wax); color: var(--ink);
+  font-family: var(--f-mono); font-size: 0.72rem; display: grid; place-items: center; }
+.hint { position: absolute; right: 14px; top: 64px; font-size: 0.72rem; color: var(--muted); pointer-events: none; text-align: right; }
+.status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+
+.meas { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.meas caption { text-align: left; font-family: var(--f-head); font-stretch: 85%; font-weight: 700; font-size: 0.95rem; padding-bottom: 4px; }
+.meas th { font-weight: 400; color: var(--muted); text-align: left; padding: 3px 0; }
+.meas thead th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; text-align: right; }
+.meas thead th:first-child { text-align: left; }
+.meas td { font-family: var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; padding: 3px 0 3px 10px; }
+.meas tbody tr + tr { border-top: 1px solid var(--line); }
+.meas .k { color: var(--wax); font-weight: 600; }
+.lmhead { font-family: var(--f-head); font-stretch: 85%; font-weight: 700; font-size: 0.95rem; margin: 0; }
+.lmlist { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 14px; font-size: 0.82rem; }
+.lmlist li { display: flex; gap: 6px; align-items: baseline; break-inside: avoid; padding: 1px 0; }
+.lmlist b { font-family: var(--f-mono); font-size: 0.72rem; min-width: 1.4em; color: var(--muted); }
+.lmnote { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.lm { position: absolute; inset: 0; pointer-events: none; }
+.lm span { position: absolute; transform: translate(-50%, -50%); min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; box-sizing: border-box;
+  background: var(--ink); color: var(--bg); font-family: var(--f-mono); font-size: 0.66rem; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--panel);
+  pointer-events: auto; cursor: help; }
+/* isaret aciklamasi: farenin ustune gelince ya da dokununca isaretin ustunde */
+.lm span::after { content: attr(data-ad); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: none;
+  white-space: nowrap; padding: 4px 8px; border-radius: 6px; background: var(--panel); color: var(--ink); border: 1px solid var(--wax);
+  font-family: var(--f-body); font-size: 0.78rem; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); pointer-events: none; z-index: 3; }
+.lm span:hover::after, .lm span:focus-visible::after, .lm span.on::after { display: block; }
+.lm span:hover, .lm span.on { z-index: 4; background: var(--wax); color: var(--wax-ink); }
+/* tabla uzerindeki iki serit: ustte bakis yonu + tam ekran, altta malzeme + isaretler + olcek. Tek satir, kaymaz. */
+.bar { position: absolute; left: 10px; right: 10px; display: flex; align-items: center; gap: 8px; pointer-events: none; z-index: 2; }
+.bar > * { pointer-events: auto; }
+.bar.top { top: 10px; } .bar.bottom { bottom: 10px; }
+.seg, .icon, .chip { background: color-mix(in srgb, var(--panel) 86%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid var(--line); border-radius: 10px; }
+.seg { display: flex; gap: 2px; padding: 3px; min-width: 0; box-sizing: border-box; }
+.faces { flex: 1 1 auto; max-width: 430px; }
+.seg button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 9px; border: 0; background: transparent; border-radius: 7px; cursor: pointer;
+  font-size: 0.8rem; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.seg button:hover { background: var(--wax-soft); }
+.seg button[aria-pressed="true"] { background: var(--wax); color: var(--wax-ink); font-weight: 700; }
+.mats { flex: none; } .mats button { flex: 0 0 auto; }
+.sw { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); }
+.mats button[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--wax-ink); }
+.icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer; color: var(--ink); padding: 0; }
+.icon svg, .chip svg { width: 20px; height: 20px; }
+.chip { flex: none; height: 42px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.8rem; }
+.icon:hover, .chip:hover { border-color: var(--wax); }
+.icon[aria-pressed="true"], .chip[aria-pressed="true"] { border-color: var(--wax); color: var(--wax); font-weight: 700; }
+.chip[aria-pressed="false"] svg { opacity: 0.55; }
+.scale { margin-left: auto; font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); pointer-events: none; white-space: nowrap; }
+/* tam ekranda hangi dis oldugu kaybolmasin */
+/* tam ekranda ust serit: 1) dis adi (+ genis ekranda sagda mod secici) 2) mod secici (telefonda) 3) bakis yonleri */
+.tag, .fsmodes { display: none; }
+.tag { flex: 1 1 auto; min-width: 0; font-family: var(--f-head); font-stretch: 85%; font-weight: 700; font-size: 1.1rem; padding-left: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; order: 1; }
+.tag b { color: var(--wax); font-family: var(--f-mono); font-weight: 600; margin-right: 8px; }
+.fsmodes { order: 2; flex: none; } .fsmodes button { flex: none; padding: 0 14px; }
+.faces { order: 4; } #fs { order: 5; }
+.view.full #fs, .view:fullscreen #fs { order: 3; }
+.view.full .bar.top, .view:fullscreen .bar.top { flex-wrap: wrap; }
+.view.full .tag, .view:fullscreen .tag, .view.full .fsmodes, .view:fullscreen .fsmodes { display: flex; }
+.view.full .tag, .view:fullscreen .tag { display: block; }
+/* tam ekranda yonler: sag kenarda dikey, tek harf (B L M D O); ust sira yalniz ad + mod */
+.ab { display: none; }
+.view.full .faces, .view:fullscreen .faces { position: fixed; right: max(10px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%);
+  flex-direction: column; gap: 2px; padding: 3px; max-width: none; }
+.view.full .faces button, .view:fullscreen .faces button { width: 34px; height: 34px; flex: none; padding: 0; font-family: var(--f-head); font-size: 0.85rem; font-weight: 700; }
+.view.full .faces .fl, .view:fullscreen .faces .fl { display: none; }
+.view.full .faces .ab, .view:fullscreen .faces .ab { display: inline; }
+@media (max-width: 560px) {   /* telefonda mod secici kendi satirinda, tam genislik */
+  .view.full .fsmodes, .view:fullscreen .fsmodes { order: 4; flex-basis: 100%; }
+  .view.full .fsmodes button, .view:fullscreen .fsmodes button { flex: 1 1 0; }
+}
+/* tam ekran: gercek Fullscreen API; desteklemeyen telefonlarda (iPhone Safari) sayfayi kaplayan yedek */
+.view.full { position: fixed !important; inset: 0; top: 0 !important; width: 100vw; height: 100dvh !important; min-height: 0; margin: 0 !important;
+  border-radius: 0; z-index: 50; }
+.view.full .bar.top, .view:fullscreen .bar.top { top: max(10px, env(safe-area-inset-top, 0px)); }
+.view.full .bar.bottom, .view:fullscreen .bar.bottom { bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+.view:fullscreen { width: 100vw; height: 100vh; border-radius: 0; }
+body.lock { overflow: hidden; }
+.view.full .hint, .view:fullscreen .hint { display: none; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "chart" "view" "steps"; gap: 0; }
+  .view { position: relative; top: auto; height: 70svh; min-height: 420px; margin-top: 16px; }
+  .modes { width: 100%; box-sizing: border-box; } .modes button { flex: 1; }
+  .steps ol { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .steps li button { grid-template-columns: 26px auto; white-space: nowrap; padding: 6px 10px 6px 4px; border: 1px solid var(--line); border-radius: 999px; }
+  .hint { display: none; }
+}
+@media (max-width: 560px) {
+  .seg button { padding: 0 4px; font-size: 0.78rem; }
+  .mats button { width: 40px; padding: 0; } .mats .t, .scale .t { display: none; }   /* dar ekranda yalniz renk */
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app" lang="tr">
+  <header>
+    <h1>Diş Modeli Atölyesi</h1>
+    <div class="sub">Daimi dişler ve yontu aşamaları · model ölçeği 2:1</div>
+    <div class="credit">Modeller: University of Dundee, School of Dentistry (CC BY)</div>
+  </header>
+
+  <section class="chart" aria-label="Diş seçimi">
+    <div class="chart-sides"><span>Sağ</span><span>Sol</span></div>
+    <div class="arch ust" id="arch-ust"></div>
+    <div class="arch alt" id="arch-alt"></div>
+    <div class="chart-note">FDI numarasına dokunun. Şema hastaya karşıdan bakılıyormuş gibi çizilmiştir.</div>
+
+    <div class="tooth">
+      <div class="tooth-title"><h2 id="tname">Diş</h2><span class="fdi" id="tfdi"></span></div>
+      <div class="dims" id="dims"></div>
+      <div class="modes" role="group" aria-label="Görünüm">
+        <button type="button" id="m-full" data-mode="full" aria-pressed="true">Bitmiş diş</button>
+        <button type="button" id="m-stages" data-mode="stages" aria-pressed="false">Aşamalar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="Aşamalar">
+    <ol id="steplist" hidden></ol>
+    <div class="desc"><h3 id="dtitle"></h3><p id="dtext"></p></div>
+    <table class="meas" id="meas"></table>
+    <div id="lmbox"><p class="lmhead">Anatomik işaretler</p><ol class="lmlist" id="lmlist"></ol><p class="lmnote" id="lmnote"></p></div>
+  </section>
+
+  <div class="view">
+    <canvas id="view"></canvas>
+    <div class="marks" id="marks"></div>
+    <div class="lm" id="lm"></div>
+    <div class="bar top">
+      <div class="tag" id="tag"></div>
+      <div class="seg fsmodes" role="group" aria-label="Görünüm"><button type="button" data-mode="full">Bitmiş diş</button><button type="button" data-mode="stages">Aşamalar</button></div>
+      <div class="seg faces" role="group" aria-label="Bakış yönü" id="presets"></div>
+      <button type="button" class="icon" id="fs" aria-pressed="false" aria-label="Tam ekran" title="Tam ekran"></button>
+    </div>
+    <div class="hint">Sürükle: döndür<br>Tekerlek: yakınlaştır · Sağ tık: kaydır</div>
+    <div class="pager" id="pager" hidden>
+      <button type="button" id="prev" aria-label="Önceki aşama">‹</button><span id="pname"></span><button type="button" id="next" aria-label="Sonraki aşama">›</button>
+    </div>
+    <div class="bar bottom">
+      <div class="seg mats" role="group" aria-label="Malzeme" id="mats"></div>
+      <button type="button" class="chip" id="lmtog" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>İşaretler</span></button>
+      <span class="scale" title="Izgara aralığı 10 mm"><span class="t">ızgara </span>10 mm</span>
+    </div>
+    <div class="status" id="status">Model yükleniyor…</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// asama aciklamalari, dosya adindaki asama adina gore (dis basina asama sayisi degisebilir: ust/alt molar ve premolarda 8, on dislerde 7)
+const STAGE_INFO = {
+  blok_cizim: ["Blok ve çizim", "Blok dişin en büyük genişliğine ve boyuna göre hazırlanır. Bukkal yüze bukkalden görülen dış hat, mezial ve distal yüzlere mezialden görülen dış hat çizilir. Orta hat, kronun üçte bir çizgileri ve bloğu çevreleyen servikal hat eklenir."],
+  birinci_kesim_bukkal: ["Birinci kesim", "Bukkal dış hat boyunca kesilir, servikal hat bütün yüzlerde derinleştirilir. Hedef: en büyük ve servikal meziodistal genişlik, servikale doğru daralma, temas alanlarının yeri."],
+  ikinci_kesim_proksimal: ["İkinci kesim", "Proksimal dış hat boyunca kesilir, servikal hat yeniden derinleştirilir. Hedef: en büyük ve servikal bukkolingual genişlik, bukkal ve lingual konturların yeri."],
+  okluzal_kesim: ["Okluzal kesim", "Okluzalden (ön dişlerde insizalden) görülen dış hat boyunca kesilir; kronun bu yöndeki çevresi belirir."],
+  yuvarlatma: ["Yuvarlatma", "Köşe açıları kaldırılır; bukkal, lingual ve proksimal yüzler (kron ve kök) dışbükey hale getirilir. Okluzal masaya dokunulmaz; üzerine tüberkül uçları ve fossa yerleri nokta olarak işaretlenir. Servikal hat proksimalde okluzale doğru kavis yapar."],
+  ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (merkez oluk, bukkal ve lingual oluklar) ve fossalar oyulur. Tüberküller henüz masa hâlinde; eğimleri bir sonraki aşamada şekillenir."],
+  anatomik_form: ["Anatomik form", "Arka dişlerde tüberkül sırtları ve eğimleri şekillenir, fossalar tamamlanır; işaret noktaları kaybolur. Ön dişlerde singulum ve lingual fossa şekillenir."],
+  bitmis_dis: ["Bitmiş diş", "İnce ayrıntılar (yardımcı oluklar, pitler, marjinal sırtlar) işlenir, yüzey düzeltilip parlatılır."]};
+const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
+const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
+const ALL_TEXT = ["Tüm aşamalar yan yana", "Bloktan bitmiş dişe kadar her aşama. Bir aşamaya dokunarak tek başına büyük görebilir, okla ileri geri gidebilirsiniz."];
+const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle bukkal, lingual, mezial, distal ve okluzal görünüşleri karşılaştırın; sürükleyerek serbestçe döndürün."];
+// FDI ikinci rakam -> veri adi; hucre genisligi icin ortalama kron MD genisligi (mm)
+const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. küçük azı"],
+  ["2_premolar", "2. küçük azı"], ["1_molar", "1. büyük azı"], ["2_molar", "2. büyük azı"], ["3_molar", "3. büyük azı"]];
+const MD = { ust: [0, 8.5, 6.5, 7.5, 7, 6.5, 10, 9, 8.5], alt: [0, 5, 5.5, 7, 7, 7, 11, 10.5, 10] };
+const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Okluzal"]];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+
+// durum: fdi (ornek 16), mode "full"|"stages", stage 0 (tumu) | 1..7, face
+let manifest, fdi = 16, mode = "full", stage = 0, face = "bukkal", LM = {}, OLCU = {}, material = "alci", showLm = true;
+// malzeme: [ad, renk, parlama payi, parlama keskinligi]; ekranda matcap (kil gibi okunur, girinti-cikinti belirgin)
+const MATERIALS = { alci: ["Alçı", () => css("--stone"), 0.05, 10], gri: ["Gri", () => "#b4b8bd", 0.10, 14] };
+const matcaps = new Map();
+function matcap(key) {   // kure resmi: sol ust yumusak ana isik, sagdan dolgu, kenarda hafif isik, malzemeye gore parlama
+  const [, col, sp, ex] = MATERIALS[key], hex = col(), id = key + hex;
+  if (matcaps.has(id)) return matcaps.get(id);
+  const N = 256, cv = document.createElement("canvas"); cv.width = cv.height = N;
+  const cx = cv.getContext("2d"), img = cx.createImageData(N, N), c = new THREE.Color(hex);
+  const L = new THREE.Vector3(-0.5, 0.62, 0.6).normalize(), F = new THREE.Vector3(0.75, -0.15, 0.65).normalize(), H = L.clone().add(new THREE.Vector3(0, 0, 1)).normalize();
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N * 2 - 1, y = 1 - (j + 0.5) / N * 2, r2 = x * x + y * y, o = 4 * (j * N + i);
+    const q = Math.min(r2, 0.999), z = Math.sqrt(1 - q), d = x * L.x + y * L.y + z * L.z;
+    const wrap = Math.pow(d * 0.5 + 0.5, 2.2), fill = Math.max(0, x * F.x + y * F.y + z * F.z);
+    const rim = Math.pow(1 - z, 3) * 0.22, spec = sp * Math.pow(Math.max(0, x * H.x + y * H.y + z * H.z), ex);
+    const k = 0.24 + 0.80 * wrap + 0.10 * fill + rim;
+    img.data[o] = Math.min(255, 255 * (c.r * k + spec)); img.data[o + 1] = Math.min(255, 255 * (c.g * k + spec));
+    img.data[o + 2] = Math.min(255, 255 * (c.b * k + spec)); img.data[o + 3] = 255;
+  }
+  cx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); matcaps.set(id, t); return t;
+}
+let lmItems = [];
+const cache = new Map();
+const jawOf = f => (f / 10 | 0) <= 2 ? "ust" : "alt";
+const sideOf = f => [1, 4].includes(f / 10 | 0) ? "sag" : "sol";
+const toothOf = f => manifest.teeth.find(t => t.id === `${jawOf(f)}_${TYPES[f % 10][0]}`);
+// Dundee geometrisi sol taraf disidir (dosya adlari UL/LL; mezial isaretler ustte +Y, altta -Y ve X bukkal, Z kron yonu
+// iken bu sol taraf demektir); sag taraf = meziodistal ayna
+const mirrored = f => sideOf(f) === "sag";
+// yonlendirilmis cercevede mezial yon: sag ust +Y, sag alt -Y; aynada ters
+const mesialSign = f => (jawOf(f) === "ust" ? 1 : -1) * (mirrored(f) ? -1 : 1);
+const nameOf = f => `${jawOf(f) === "ust" ? "Üst" : "Alt"} ${sideOf(f) === "sag" ? "sağ" : "sol"} ${TYPES[f % 10][1]}`;
+
+// --- three ---
+const canvas = $("view");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 1, 5000);
+camera.up.set(0, 0, 1);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8f9a92, 0.55));
+const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(0.5, 0.7, 0.4); camera.add(key); scene.add(camera);
+let group = new THREE.Group(), grid = null, meshes = [];
+scene.add(group);
+
+function creased(pos, idx, crease = 40) {
+  const n = idx.length / 3, out = new Float32Array(n * 9), fn = new Float32Array(n * 3), fa = new Float32Array(n * 3), cos = Math.cos(crease * Math.PI / 180);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let f = 0; f < n; f++) {
+    a.fromArray(pos, idx[3*f]*3); b.fromArray(pos, idx[3*f+1]*3); c.fromArray(pos, idx[3*f+2]*3);
+    c.sub(b); b.sub(a); c.cross(b);
+    fa[3*f] = -c.x; fa[3*f+1] = -c.y; fa[3*f+2] = -c.z;   // alan agirlikli: ince serit ucgenler normali bozmasin
+    c.normalize(); fn[3*f] = -c.x; fn[3*f+1] = -c.y; fn[3*f+2] = -c.z;
+    for (let k = 0; k < 3; k++) out.set(pos.subarray(idx[3*f+k]*3, idx[3*f+k]*3+3), 9*f+3*k);
+  }
+  const byVert = new Map();
+  for (let i = 0; i < idx.length; i++) { const v = idx[i]; (byVert.get(v) || byVert.set(v, []).get(v)).push(i / 3 | 0); }
+  const nrm = new Float32Array(n * 9);
+  for (let i = 0; i < idx.length; i++) {
+    const f = i / 3 | 0; let x = 0, y = 0, z = 0;
+    for (const g of byVert.get(idx[i])) if (fn[3*f]*fn[3*g] + fn[3*f+1]*fn[3*g+1] + fn[3*f+2]*fn[3*g+2] >= cos) { x += fa[3*g]; y += fa[3*g+1]; z += fa[3*g+2]; }
+    const l = Math.hypot(x, y, z) || 1; nrm[3*i] = x/l; nrm[3*i+1] = y/l; nrm[3*i+2] = z/l;
+  }
+  return { out, nrm };
+}
+
+function makeMesh(buf, p, mirror, crease = 40) {
+  let pos = new Float32Array(buf, p.pos, p.nv * 3), idx = new Uint16Array(buf, p.idx, p.ni);
+  if (mirror) { // meziodistal (Y) ayna; ucgen sirasi ters cevrilir ki yuzler disa baksin
+    pos = pos.slice(); for (let i = 1; i < pos.length; i += 3) pos[i] = -pos[i];
+    idx = idx.slice(); for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+  }
+  const { out, nrm } = creased(pos, idx, crease);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(out, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
+  g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.computeBoundingBox();
+  const mesh = new THREE.Mesh(g, new THREE.MeshMatcapMaterial({ matcap: matcap(material) }));
+  mesh.userData.c = c; mesh.userData.mirror = mirror;  // isaret koordinatlari ayni kaydirma ve aynayla tasinir
+  return mesh;
+}
+
+// yuz secimi: kamera bukkalde sabit, modeller kendi merkezleri etrafinda doner
+function faceQuat(f) {
+  const s = mesialSign(fdi), e = new THREE.Euler(0, 0, 0, "YXZ");
+  if (f === "lingual") e.z = Math.PI;
+  if (f === "mezial") e.z = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+  if (f === "distal") e.z = s > 0 ? Math.PI / 2 : -Math.PI / 2;
+  if (f === "okluzal") e.y = Math.PI / 2;
+  return new THREE.Quaternion().setFromEuler(e);
+}
+let target = new THREE.Quaternion(), turning = 0, free = false;
+// surukleme baslayinca yon gecisi beklenmez: kamera ve model hemen kullaniciya birakilir, yon dugmesi secimden cikar
+controls.addEventListener("start", () => {
+  if (turning > 0) { meshes.forEach(m => { m.quaternion.copy(target); settle(m); }); turning = 0; }
+  snap = 0; if (!free) { free = true; sync(); }
+});
+// isaret aciklamasi: dokununca ac/kapa, baska yere dokununca kapanir
+$("lm").addEventListener("click", e => {
+  const s = e.target.closest("span"); if (!s) return;
+  const on = !s.classList.contains("on");
+  $("lm").querySelectorAll(".on").forEach(x => x.classList.remove("on")); s.classList.toggle("on", on);
+});
+canvas.addEventListener("pointerdown", () => $("lm").querySelectorAll(".on").forEach(x => x.classList.remove("on")));
+function settle(m) { const b = new THREE.Box3().setFromObject(m); m.position.z -= b.min.z; }
+
+function load(id) {
+  if (!cache.has(id)) cache.set(id, fetch(`data/${id}.txt`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0)).buffer));
+  return cache.get(id);
+}
+
+async function show(refit = true) {
+  const t = toothOf(fdi);
+  $("status").hidden = false; $("status").textContent = "Model yükleniyor…";
+  let buf;
+  try { buf = await load(t.id); } catch (e) { $("status").textContent = "Model yüklenemedi. Sayfayı yenileyin."; return; }
+  scene.remove(group); group.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
+  group = new THREE.Group(); scene.add(group); meshes = [];
+  const keys = mode === "full" ? ["tek_parca"] : stage ? [`s${stage}`] : Array.from({ length: nStages(t) }, (_, i) => `s${i + 1}`);
+  target = faceQuat(face);
+  let y = 0;
+  keys.forEach((k, i) => {
+    const m = makeMesh(buf, t.parts[k], mirrored(fdi), /^s[1-4]$/.test(k) ? 12 : 40), /* kesim asamalari: duz yuzler keskin */ bb = m.geometry.boundingBox;
+    const slot = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) + 6;
+    m.position.set(0, y + slot / 2, 0); y += slot;
+    m.quaternion.copy(target); settle(m);
+    m.userData.n = mode === "stages" && !stage ? i + 1 : 0;
+    group.add(m); meshes.push(m);
+  });
+  group.position.y = -y / 2;
+  if (refit) fit();
+  $("marks").innerHTML = meshes.filter(m => m.userData.n).map(m => `<span>${m.userData.n}</span>`).join("");
+  // anatomik isaretler: bitmis dis (tam model ya da 7. asama) uzerinde
+  lmItems = [];
+  const L = LM[t.id], host = (mode === "full" || stage === nStages(t)) ? meshes[0] : null;
+  if (L && host) lmItems = L.map((e, i) => ({ mesh: host, n: i + 1, ad: e.ad,
+    local: new THREE.Vector3(e.p[0], host.userData.mirror ? -e.p[1] : e.p[1], e.p[2]).sub(host.userData.c) }));
+  $("lm").innerHTML = lmItems.map(e => `<span tabindex="0" role="button" data-ad="${e.ad}" aria-label="${e.n}. ${e.ad}">${e.n}</span>`).join("");
+  paint(); $("status").hidden = true;
+}
+
+// kadraj, modellerin hedef yuz yonelimine gore hesaplanir; animate: kamera yumusakca bu konuma "oturur"
+const homePos = new THREE.Vector3(), homeTgt = new THREE.Vector3(); let snap = 0;
+function fit(animate = false) {
+  const saved = meshes.map(m => [m.quaternion.clone(), m.position.z]);
+  meshes.forEach(m => { m.quaternion.copy(target); settle(m); });
+  group.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  meshes.forEach((m, i) => { m.quaternion.copy(saved[i][0]); m.position.z = saved[i][1]; });
+  const s = Math.max(size.x, size.y, size.z);
+  if (grid) scene.remove(grid);
+  const g = Math.ceil((Math.max(size.x, size.y) + 40) / 10) * 10;
+  grid = new THREE.GridHelper(g, g / 10, 0xffffff, 0xffffff); grid.rotation.x = Math.PI / 2; grid.material.color.set(css("--grid")); scene.add(grid);
+  resize();
+  const t = Math.tan(camera.fov * Math.PI / 360);
+  const dist = Math.max((size.y + 12) / (2 * t * camera.aspect), (Math.max(size.z, s * 0.6) + 12) / (2 * t)) * 1.45 + size.x * 0.6;
+  homeTgt.set(0, c.y, size.z * 0.48);
+  homePos.copy(homeTgt).addScaledVector(new THREE.Vector3(1, -0.06, 0.18).normalize(), dist);
+  if (animate) { snap = 1; return; }
+  snap = 0; controls.target.copy(homeTgt); camera.position.copy(homePos); controls.update();
+}
+
+function paint() {
+  const t = matcap(material);
+  meshes.forEach(m => { m.material.matcap = t; m.material.needsUpdate = true; });
+  scene.background = new THREE.Color(css("--stage"));
+  if (grid) grid.material.color.set(css("--grid"));
+}
+
+// yalniz CSS boyutu degisince true: kesirli piksel oraninda (Windows %125, telefon 2,75) tuval genisligi asagi
+// yuvarlandigi icin canvas.width ile karsilastirma her karede "degisti" diyor, kamera surekli eski kadraja donuyordu
+let lastW = 0, lastH = 0;
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (w && h && (w !== lastW || h !== lastH)) {
+    lastW = w; lastH = h;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); return true;
+  }
+  return false;
+}
+
+// tam ekran dugmesi
+const ICON_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const ICON_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+const stageEl = document.querySelector(".view"), fsBtn = $("fs");
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fsMark() {
+  const on = !!fsEl() || stageEl.classList.contains("full");
+  fsBtn.innerHTML = on ? ICON_OUT : ICON_IN; fsBtn.setAttribute("aria-pressed", on);
+  fsBtn.setAttribute("aria-label", on ? "Tam ekrandan çık" : "Tam ekran"); fsBtn.title = fsBtn.getAttribute("aria-label");
+}
+function fsToggle() {
+  if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (stageEl.classList.contains("full")) { stageEl.classList.remove("full"); document.body.classList.remove("lock"); fsMark(); return; }
+  const req = stageEl.requestFullscreen || stageEl.webkitRequestFullscreen;
+  const fallback = () => { if (!fsEl() && !stageEl.classList.contains("full")) { stageEl.classList.add("full"); document.body.classList.add("lock"); fsMark(); } };
+  if (req) { try { const r = req.call(stageEl); if (r && r.catch) r.catch(fallback); } catch (e) { fallback(); } setTimeout(fallback, 500); }
+  else fallback();  // iPhone: sayfayi kaplayan yedek
+}
+fsBtn.addEventListener("click", fsToggle);
+document.addEventListener("fullscreenchange", fsMark); document.addEventListener("webkitfullscreenchange", fsMark);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && stageEl.classList.contains("full")) fsToggle(); });
+fsMark();
+
+const v3 = new THREE.Vector3();
+(function loop() {
+  if (resize() && meshes.length) fit();  // tabla boyutu degisince (ilk yerlesim, telefon cevirme) yeniden kadrajla
+  if (turning > 0) { // yumusak yuz gecisi
+    turning = Math.max(0, turning - 0.08);
+    meshes.forEach(m => { m.quaternion.slerp(target, turning > 0 ? 0.2 : 1); settle(m); });
+  }
+  if (snap > 0) { // yuz dugmesi: kamera standart karsidan gorunuse doner
+    snap = Math.max(0, snap - 0.08); const k = snap > 0 ? 0.2 : 1;
+    camera.position.lerp(homePos, k); controls.target.lerp(homeTgt, k);
+  }
+  controls.update(); renderer.render(scene, camera);
+  const w = canvas.clientWidth, h = canvas.clientHeight, spans = $("marks").children; let j = 0;
+  meshes.forEach(m => {
+    if (!m.userData.n) return; const el = spans[j++]; if (!el) return;
+    m.getWorldPosition(v3); v3.z = 0; v3.project(camera);
+    el.style.left = `${(v3.x + 1) / 2 * w}px`; el.style.top = `${Math.min(h - 30, (1 - v3.y) / 2 * h + 10)}px`;
+  });
+  placeLm();
+  requestAnimationFrame(loop);
+})();
+
+// isaret etiketleri: ekrana izdusum; kameradan bakista model arkasinda kalanlar gizlenir
+const ray = new THREE.Raycaster(), wp = new THREE.Vector3(), dirv = new THREE.Vector3();
+function placeLm() {
+  const spans = $("lm").children, w = canvas.clientWidth, h = canvas.clientHeight;
+  lmItems.forEach((e, i) => {
+    const el = spans[i]; if (!el) return;
+    if (!showLm) { el.hidden = true; return; }
+    e.mesh.updateMatrixWorld(); wp.copy(e.local); e.mesh.localToWorld(wp);
+    dirv.copy(wp).sub(camera.position); const d = dirv.length(); dirv.normalize();
+    ray.set(camera.position, dirv); ray.far = d - 0.25;
+    const hidden = ray.intersectObject(e.mesh, false).length > 0;
+    const v = wp.clone().project(camera);
+    el.hidden = hidden || v.z > 1;
+    el.style.left = `${(v.x + 1) / 2 * w}px`; el.style.top = `${(1 - v.y) / 2 * h}px`;
+  });
+}
+
+// kontrol olculeri (2:1 modelden); asamaya gore ilgili satirlar
+const ROWS = { blok: ["Blok (BL × MD × boy)"], boy: ["Toplam boy"], kron: ["Kron boyu (servikal hatta kadar)"], kok: ["Kök boyu"],
+  md_max: ["En büyük MD genişlik"], md_serv: ["Servikal MD genişlik"], bl_max: ["En büyük BL genişlik"], bl_serv: ["Servikal BL genişlik"] };
+const STAGE_ROWS = { 1: ["blok", "kron", "kok"], 2: ["boy", "kron", "md_max", "md_serv"], 3: ["boy", "kron", "md_max", "md_serv", "bl_max", "bl_serv"] };
+function measTable(t) {
+  const o = OLCU[t.id]; if (!o) return "";
+  const keys = mode === "stages" && STAGE_ROWS[stage] ? STAGE_ROWS[stage] : ["boy", "kron", "kok", "md_max", "md_serv", "bl_max", "bl_serv"];
+  const f = v => v.toFixed(1).replace(".", ",");
+  const cell = (k, x) => k === "blok" ? o.blok.map(v => f(v * x)).join(" × ") : f(o[k] * x);
+  return `<caption>Kontrol ölçüleri (mm)</caption><thead><tr><th>Ölçü</th><th>Gerçek</th><th class="k">2:1</th><th>3:1</th></tr></thead><tbody>` +
+    keys.map(k => `<tr><th>${ROWS[k][0]}</th><td>${cell(k, 0.5)}</td><td class="k">${cell(k, 1)}</td><td>${cell(k, 1.5)}</td></tr>`).join("") + "</tbody>";
+}
+
+// --- arayuz ---
+function buildChart() {
+  for (const jaw of ["ust", "alt"]) {
+    const el = $(`arch-${jaw}`), q = jaw === "ust" ? [1, 2] : [4, 3];
+    const cell = f => `<button type="button" data-fdi="${f}" style="flex:${MD[jaw][f % 10]} 1 0" title="${nameOf(f)}" aria-label="${f}, ${nameOf(f)}">${f}</button>`;
+    el.innerHTML = [7, 6, 5, 4, 3, 2, 1].map(p => cell(q[0] * 10 + p)).join("") + '<span class="mid" aria-hidden="true"></span>' +
+      [1, 2, 3, 4, 5, 6, 7].map(p => cell(q[1] * 10 + p)).join("");
+  }
+  document.querySelectorAll(".arch button").forEach(b => b.addEventListener("click", () => { fdi = +b.dataset.fdi; sync(); show(); }));
+}
+let stepsFor = "";
+function renderSteps(t) {   // asama listesi disin asama sayisina gore
+  if (stepsFor === t.id) return; stepsFor = t.id;
+  $("steplist").innerHTML = [["0", "Tümü"], ...Array.from({ length: nStages(t) }, (_, i) => [String(i + 1), stageInfo(t, i + 1)[0]])]
+    .map(([n, x]) => `<li><button type="button" data-stage="${n}" aria-pressed="false"><span class="n">${n === "0" ? "∑" : n}</span><span>${x}</span></button></li>`).join("");
+}
+function buildSteps() {
+  $("steplist").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { stage = +b.dataset.stage; sync(); show(); } });
+  $("presets").innerHTML = PRESETS.map(([k, t]) => `<button type="button" data-face="${k}" aria-pressed="${k === face}" aria-label="${t}" title="${t}"><span class="fl">${t}</span><span class="ab" aria-hidden="true">${t[0]}</span></button>`).join("");
+  document.querySelectorAll("#presets button").forEach(b => b.addEventListener("click", () => { face = b.dataset.face; free = false; target = faceQuat(face); turning = 1; fit(true); sync(); }));
+}
+function buildTools() {
+  $("mats").innerHTML = Object.entries(MATERIALS).map(([k, [t, col]]) =>
+    `<button type="button" data-mat="${k}" aria-pressed="${k === material}" aria-label="${t}" title="${t}"><span class="sw" style="background:${col()}"></span><span class="t">${t}</span></button>`).join("");
+  document.querySelectorAll("#mats button").forEach(b => b.addEventListener("click", () => { material = b.dataset.mat; paint(); sync(); }));
+  $("lmtog").addEventListener("click", () => { showLm = !showLm; sync(); });
+}
+function sync() {
+  const t = toothOf(fdi), N = nStages(t);
+  if (stage > N) stage = N;
+  renderSteps(t);
+  document.querySelectorAll(".arch button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.fdi === fdi));
+  document.querySelectorAll("#steplist button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.stage === stage));
+  document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", !free && b.dataset.face === face));
+  document.querySelectorAll(".modes button, .fsmodes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  $("tname").textContent = nameOf(fdi); $("tfdi").textContent = fdi;
+  $("tag").innerHTML = `<b>${fdi}</b>${nameOf(fdi)}`;
+  const s = t.parts.tek_parca.size, f = v => v.toFixed(1).replace(".", ",");
+  $("dims").innerHTML = `<span></span><span class="h">BL</span><span class="h">MD</span><span class="h">Boy</span>
+    <span>Model 2:1</span><b>${f(s[0])}</b><b>${f(s[1])}</b><b>${f(s[2])}</b>
+    <span>Gerçek</span><b>${f(s[0] / 2)}</b><b>${f(s[1] / 2)}</b><b>${f(s[2] / 2)}</b>`;
+  $("steplist").hidden = mode !== "stages";
+  $("pager").hidden = mode !== "stages";   // Tumu (0) dahil: 0 <-> 1..7 arasinda gezilir
+  if (mode === "stages") {
+    $("pname").textContent = stage ? `${stage} · ${stageInfo(t, stage)[0]}` : "Tümü"; $("prev").disabled = stage === 0; $("next").disabled = stage === N;
+  }
+  const d = mode === "full" ? FULL_TEXT : stage ? stageInfo(t, stage) : ALL_TEXT;
+  $("dtitle").textContent = mode === "stages" && stage ? `${stage}. ${d[0]}` : d[0]; $("dtext").textContent = d[1];
+  $("meas").innerHTML = measTable(t);
+  const L = LM[t.id], onTooth = mode === "full" || stage === N;
+  $("lmlist").innerHTML = L && onTooth ? L.map((e, i) => `<li><b>${i + 1}</b><span>${e.ad}</span></li>`).join("") : "";
+  $("lmnote").textContent = !L ? "Bu dişin işaretleri kaynak modelle eşleşmediği için gösterilmiyor."
+    : onTooth ? ""
+    : `İşaretler bitmiş dişte (${N}. aşama) gösterilir.`;
+  $("lmtog").setAttribute("aria-pressed", showLm);
+  document.querySelectorAll("#mats button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mat === material));
+  const h = `${fdi}` + (mode === "stages" ? `-a${stage}` : "");
+  if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
+}
+document.querySelectorAll(".modes button, .fsmodes button").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; sync(); show(); }));
+$("prev").addEventListener("click", () => { if (stage > 0) { stage--; sync(); show(stage === 0); } });   // Tumu'ye donunce yeniden kadrajla
+$("next").addEventListener("click", () => { if (stage < nStages(toothOf(fdi))) { stage++; sync(); show(stage === 1); } });
+addEventListener("keydown", e => {
+  if (mode !== "stages" || e.target.closest("input, textarea")) return;
+  if (e.key === "ArrowRight" && stage < nStages(toothOf(fdi))) { stage++; sync(); show(stage === 1); }
+  if (e.key === "ArrowLeft" && stage > 0) { stage--; sync(); show(stage === 0); }
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
+new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+function fromHash() {
+  const m = /^(\d\d)(?:-a(\d))?$/.exec(location.hash.slice(1));
+  if (!m || !TYPES[+m[1] % 10] || +m[1] % 10 > 7 || ![1, 2, 3, 4].includes(+m[1] / 10 | 0)) return false;  // 3. buyuk azilar seride yok
+  fdi = +m[1]; mode = m[2] !== undefined ? "stages" : "full"; stage = m[2] !== undefined ? +m[2] : 0; return true;
+}
+addEventListener("hashchange", () => { if (fromHash()) { sync(); show(); } });
+
+const getJSON = u => fetch(u).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+Promise.all([fetch("data/manifest.json").then(r => r.json()), getJSON("data/landmarks.json"), getJSON("data/olcu.json")]).then(([m, lm, ol]) => {
+  manifest = m; LM = lm; OLCU = ol; buildChart(); buildSteps(); buildTools(); fromHash(); sync(); show();
+}).catch(() => { $("status").textContent = "Model listesi yüklenemedi. Sayfayı yenileyin."; });
+</script>
