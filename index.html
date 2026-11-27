@@ -427,7 +427,7 @@ async function show(refit = true) {
 // tek modelde yon dugmeleri kamerayi o yuze goturur (dis yerinde kalir); asamalar yan yanayken modeller doner
 function faceDir(f) {
   const s = mesialSign(fdi);
-  const d = { bukkal: [1, -0.06, 0.18], lingual: [-1, 0.06, 0.18], mezial: [0.06, s, 0.18], distal: [0.06, -s, 0.18], okluzal: [0.25, 0, 1] }[f];
+  const d = { bukkal: [1, -0.06, 0.18], lingual: [-1, 0.06, 0.18], mezial: [0.06, s, 0.18], distal: [0.06, -s, 0.18], okluzal: [-0.25, 0, 1] }[f];   // okluzal: hafif lingualden (bukkal ekranin ustunde)
   return new THREE.Vector3(...d).normalize();
 }
 // kadraj, modellerin hedef yuz yonelimine gore hesaplanir; animate: kamera yumusakca bu konuma "oturur"
