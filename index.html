@@ -402,7 +402,7 @@ async function show(refit = true) {
   scene.remove(group); group.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
   group = new THREE.Group(); scene.add(group); meshes = [];
   const keys = mode === "full" ? ["tek_parca"] : stage ? [`s${stage}`] : Array.from({ length: nStages(t) }, (_, i) => `s${i + 1}`);
-  target = faceQuat(face);
+  target = keys.length > 1 ? faceQuat(face) : new THREE.Quaternion();   // tek modelde dis sabit, kamera gider
   let y = 0;
   keys.forEach((k, i) => {
     const m = makeMesh(buf, t.parts[k], mirrored(fdi), /^s[1-4]$/.test(k) ? 12 : 40), /* kesim asamalari: duz yuzler keskin */ bb = m.geometry.boundingBox;
@@ -424,6 +424,12 @@ async function show(refit = true) {
   paint(); $("status").hidden = true;
 }
 
+// tek modelde yon dugmeleri kamerayi o yuze goturur (dis yerinde kalir); asamalar yan yanayken modeller doner
+function faceDir(f) {
+  const s = mesialSign(fdi);
+  const d = { bukkal: [1, -0.06, 0.18], lingual: [-1, 0.06, 0.18], mezial: [0.06, s, 0.18], distal: [0.06, -s, 0.18], okluzal: [0.25, 0, 1] }[f];
+  return new THREE.Vector3(...d).normalize();
+}
 // kadraj, modellerin hedef yuz yonelimine gore hesaplanir; animate: kamera yumusakca bu konuma "oturur"
 const homePos = new THREE.Vector3(), homeTgt = new THREE.Vector3(); let snap = 0;
 function fit(animate = false) {
@@ -438,9 +444,11 @@ function fit(animate = false) {
   grid = new THREE.GridHelper(g, g / 10, 0xffffff, 0xffffff); grid.rotation.x = Math.PI / 2; grid.material.color.set(css("--grid")); scene.add(grid);
   resize();
   const t = Math.tan(camera.fov * Math.PI / 360);
-  const dist = Math.max((size.y + 12) / (2 * t * camera.aspect), (Math.max(size.z, s * 0.6) + 12) / (2 * t)) * 1.45 + size.x * 0.6;
+  const multi = meshes.length > 1;
+  const dist = multi ? Math.max((size.y + 12) / (2 * t * camera.aspect), (Math.max(size.z, s * 0.6) + 12) / (2 * t)) * 1.45 + size.x * 0.6
+                     : (s + 10) / (2 * t * Math.min(1, camera.aspect)) * 1.4;
   homeTgt.set(0, c.y, size.z * 0.48);
-  homePos.copy(homeTgt).addScaledVector(new THREE.Vector3(1, -0.06, 0.18).normalize(), dist);
+  homePos.copy(homeTgt).addScaledVector(multi ? new THREE.Vector3(1, -0.06, 0.18).normalize() : faceDir(face), dist);
   if (animate) { snap = 1; return; }
   snap = 0; controls.target.copy(homeTgt); camera.position.copy(homePos); controls.update();
 }
@@ -558,7 +566,7 @@ function renderSteps(t) {   // asama listesi disin asama sayisina gore
 function buildSteps() {
   $("steplist").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { stage = +b.dataset.stage; sync(); show(); } });
   $("presets").innerHTML = PRESETS.map(([k, t]) => `<button type="button" data-face="${k}" aria-pressed="${k === face}" aria-label="${t}" title="${t}"><span class="fl">${t}</span><span class="ab" aria-hidden="true">${t[0]}</span></button>`).join("");
-  document.querySelectorAll("#presets button").forEach(b => b.addEventListener("click", () => { face = b.dataset.face; free = false; target = faceQuat(face); turning = 1; fit(true); sync(); }));
+  document.querySelectorAll("#presets button").forEach(b => b.addEventListener("click", () => { face = b.dataset.face; free = false; if (meshes.length > 1) { target = faceQuat(face); turning = 1; } fit(true); sync(); }));
 }
 function buildTools() {
   $("mats").innerHTML = Object.entries(MATERIALS).map(([k, [t, col]]) =>
