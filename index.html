@@ -51,6 +51,8 @@ button:focus-visible { outline: 2px solid var(--wax); outline-offset: 2px; }
 header { grid-area: head; padding-bottom: 18px; }
 h1 { font-family: var(--f-head); font-stretch: 80%; font-weight: 800; font-size: 1.75rem; letter-spacing: -0.01em; line-height: 1; margin: 0; text-wrap: balance; }
 .sub { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.dl { display: inline-block; margin-top: 10px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-size: 0.82rem; text-decoration: none; background: var(--panel); }
+.dl:hover, .dl:focus-visible { border-color: var(--ink); }
 .foot { color: var(--muted); font-size: 0.72rem; padding: 4px max(20px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-bottom, 0px)); }
 
 /* FDI semasi: hucre genisligi dislerin ortalama meziodistal genisligiyle orantili */
@@ -198,6 +200,7 @@ body.lock { overflow: hidden; }
   <header>
     <h1>Diş Anatomisi</h1>
     <div class="sub">Daimi dişler ve modelaj aşamaları (3:1 ölçek)</div>
+    <a class="dl" href="dis_cizimleri_3x.pdf" download>Diş çizimlerini indir (PDF, 0,6 MB)</a>
   </header>
 
   <section class="chart" aria-label="Diş seçimi">
