@@ -449,7 +449,14 @@ function fit(animate = false) {
                      : (s + 10) / (2 * t * Math.min(1, camera.aspect)) * 1.4;
   homeTgt.set(0, c.y, size.z * 0.48);
   homePos.copy(homeTgt).addScaledVector(multi ? new THREE.Vector3(1, -0.06, 0.18).normalize() : faceDir(face), dist);
-  if (animate) { snap = 1; return; }
+  if (animate) {   // yorunge gecisi: kamera hedefin etrafinda kuresel koordinatta doner, disin icinden gecmez
+    const sph = v => ({ az: Math.atan2(v.y, v.x), el: Math.atan2(v.z, Math.hypot(v.x, v.y)), r: v.length() });
+    const a = sph(camera.position.clone().sub(controls.target)), b = sph(homePos.clone().sub(homeTgt));
+    let daz = b.az - a.az; daz = Math.atan2(Math.sin(daz), Math.cos(daz));       // kisa yoldan
+    if (Math.abs(Math.abs(daz) - Math.PI) < 0.05) daz = Math.PI;                  // tam karsi yuz: hep ayni yonden dolan
+    snap = { t: 0, a, b, daz, tf: controls.target.clone(), tt: homeTgt.clone() };
+    return;
+  }
   snap = 0; controls.target.copy(homeTgt); camera.position.copy(homePos); controls.update();
 }
 
@@ -502,9 +509,12 @@ const v3 = new THREE.Vector3();
     turning = Math.max(0, turning - 0.08);
     meshes.forEach(m => { m.quaternion.slerp(target, turning > 0 ? 0.2 : 1); settle(m); });
   }
-  if (snap > 0) { // yuz dugmesi: kamera standart karsidan gorunuse doner
-    snap = Math.max(0, snap - 0.08); const k = snap > 0 ? 0.2 : 1;
-    camera.position.lerp(homePos, k); controls.target.lerp(homeTgt, k);
+  if (snap) { // yuz dugmesi: kamera hedefin etrafinda yorungeyle yeni yuze gider
+    snap.t = Math.min(1, snap.t + 1 / 32); const e = snap.t < 0.5 ? 2 * snap.t * snap.t : 1 - (-2 * snap.t + 2) ** 2 / 2;
+    const az = snap.a.az + snap.daz * e, el = snap.a.el + (snap.b.el - snap.a.el) * e, rr = snap.a.r + (snap.b.r - snap.a.r) * e;
+    controls.target.lerpVectors(snap.tf, snap.tt, e);
+    camera.position.set(Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)).multiplyScalar(rr).add(controls.target);
+    if (snap.t >= 1) snap = 0;
   }
   controls.update(); renderer.render(scene, camera);
   const w = canvas.clientWidth, h = canvas.clientHeight, spans = $("marks").children; let j = 0;
