@@ -213,7 +213,7 @@ body.lock { overflow: hidden; }
 <div class="app" lang="tr">
   <header>
     <h1>Diş Anatomisi</h1>
-    <div class="sub">Daimi dişler ve modelaj aşamaları (bukkal kron boyu 30 mm)</div>
+    <div class="sub">Daimi dişler ve modelaj aşamaları (kron boyu Wheeler × 3)</div>
     <a class="dl" href="dis_cizimleri.pdf" download>Diş çizimlerini indir (PDF, 0,5 MB)</a><button type="button" class="help" id="helpbtn">Nasıl kullanılır?</button>
   </header>
 
@@ -268,8 +268,10 @@ const STAGE_INFO = {
   birinci_kesim_bukkal: ["Birinci kesim", "Bukkal dış hat boyunca kesilir, servikal hat bütün yüzlerde derinleştirilir. Hedef: en büyük ve servikal meziodistal genişlik, servikale doğru daralma, temas alanlarının yeri."],
   ikinci_kesim_proksimal: ["İkinci kesim", "Proksimal dış hat boyunca kesilir, servikal hat yeniden derinleştirilir. Hedef: en büyük ve servikal bukkolingual genişlik, bukkal ve lingual kontur yüksekliklerinin yeri."],
   okluzal_kesim: ["Oklüzal kesim", "Oklüzalden (ön dişlerde insizalden) görülen dış hat boyunca kesilir; kronun bu yöndeki çevresi belirir."],
+  ara_form: ["Ara form", "Yuvarlatmadan önce hat ve nokta açıları düz yüzlerle kırılır: kronda pahlar, kökte her kök ayrı ayrı inceltilir. Servikal hat yerinde kalır. Yuvarlatma bu düz yüzlerin köşelerini almaktan ibarettir."],
   yuvarlatma: ["Yuvarlatma", "Hat ve nokta açıları yuvarlatılır; bukkal, lingual ve proksimal yüzler (kron ve kök) dışbükey hâle getirilir. Oklüzal tablaya dokunulmaz; üzerine tüberkül tepeleri ve fossa yerleri nokta olarak işaretlenir. Servikal hat proksimalde oklüzale doğru kavis yapar."],
-  ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (santral oluk, bukkal ve lingual oluklar) ve fossalar oyulur. Tüberküller henüz oklüzal tabla düzeyinde; eğimleri bir sonraki aşamada şekillenir."],
+  tuberkul_duzlemleri: ["Tüberkül düzlemleri", "İşaretlenen tüberkül tepeleri ve çukurlar arasında tüberkül eğimleri ve sırtlar düz yüzler olarak kesilir. Her düzlem tablanın kenarında yuvarlatılmış yan yüze bağlanır. Oluklar ve yuvarlak eğimler sonraki aşamalardadır."],
+  ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (santral oluk, bukkal ve lingual oluklar) ve fossalar oyulur. Tüberküller bu aşamada kaba kalır (molarlarda düz yüzlerle); eğimler anatomik formda yuvarlanır."],
   anatomik_form: ["Anatomik form", "Arka dişlerde tüberkül sırtları ve eğimleri şekillenir, fossalar tamamlanır; işaret noktaları kaybolur. Ön dişlerde singulum ve lingual fossa şekillenir."],
   bitmis_dis: ["Bitmiş diş", "İnce ayrıntılar (yardımcı oluklar, çukurcuklar, marjinal sırtlar) işlenir; yüzey düzeltilip parlatılır."]};
 const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
@@ -281,8 +283,8 @@ const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"
   ["2_premolar", "2. küçük azı"], ["1_molar", "1. büyük azı"], ["2_molar", "2. büyük azı"], ["3_molar", "3. büyük azı"]];
 const MD = { ust: [0, 8.5, 6.5, 7.5, 7, 6.5, 10, 9, 8.5], alt: [0, 5, 5.5, 7, 7, 7, 11, 10.5, 10] };
 const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Oklüzal"]];
-let K = 1.5;     // veri 2:1 -> gosterim; her dis icin kron 30 mm olacak sekilde show() icinde ayarlanir (olcu.json kron_b)
-const kOf = t => OLCU[t.id] && OLCU[t.id].kron_b ? 30 / OLCU[t.id].kron_b : 1.5;
+let K = 1.5;     // veri 2:1 -> gosterim; her dis icin kron Wheeler x 3 olacak sekilde show() icinde ayarlanir (olcu.json kron_b, kron_hedef)
+const kOf = t => OLCU[t.id] && OLCU[t.id].kron_b ? OLCU[t.id].kron_hedef / OLCU[t.id].kron_b : 1.5;   // bukkal kron = Wheeler x 3
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const $ = id => document.getElementById(id);
 
@@ -357,7 +359,7 @@ function creased(pos, idx, crease = 40) {
 }
 
 function makeMesh(buf, p, mirror, crease = 40, lines = false) {
-  let pos = new Float32Array(buf, p.pos, p.nv * 3).map(v => v * K), idx = new Uint16Array(buf, p.idx, p.ni);   // veri 2:1, gosterim kron 30 mm
+  let pos = new Float32Array(buf, p.pos, p.nv * 3).map(v => v * K), idx = new Uint16Array(buf, p.idx, p.ni);   // veri 2:1, gosterim kron Wheeler x 3
   if (mirror) { // meziodistal (Y) ayna; ucgen sirasi ters cevrilir ki yuzler disa baksin
     pos = pos.slice(); for (let i = 1; i < pos.length; i += 3) pos[i] = -pos[i];
     idx = idx.slice(); for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
@@ -405,7 +407,7 @@ canvas.addEventListener("pointerdown", () => $("lm").querySelectorAll(".on").for
 function settle(m) { const b = new THREE.Box3().setFromObject(m); m.position.z -= b.min.z; }
 
 function load(id) {
-  if (!cache.has(id)) cache.set(id, fetch(`data/${id}.txt`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  if (!cache.has(id)) cache.set(id, fetch(`data/${id}.txt`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0)).buffer));
   return cache.get(id);
 }
@@ -561,7 +563,7 @@ function placeLm() {
   });
 }
 
-// kontrol olculeri (veri 2:1 modelden; gosterim gercek ve model: kron 30 mm); asamaya gore ilgili satirlar
+// kontrol olculeri (veri 2:1 modelden; gosterim gercek ve model: kron Wheeler x 3); asamaya gore ilgili satirlar
 const ROWS = { blok: ["Blok (BL × MD × boy)"], boy: ["Toplam boy"], kron_b: ["Kron boyu (bukkal, servikal hatta kadar)"], kok: ["Kök boyu"],
   md_max: ["En büyük meziodistal genişlik"], md_serv: ["Servikal meziodistal genişlik"], bl_max: ["En büyük bukkolingual genişlik"], bl_serv: ["Servikal bukkolingual genişlik"] };
 const STAGE_ROWS = { 1: ["blok", "kron_b", "kok"], 2: ["boy", "kron_b", "md_max", "md_serv"], 3: ["boy", "kron_b", "md_max", "md_serv", "bl_max", "bl_serv"] };
@@ -647,13 +649,13 @@ function fromHash() {
 }
 addEventListener("hashchange", () => { if (fromHash()) { sync(); show(); } });
 
-const getJSON = u => fetch(u).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 // --- tanitim turu: ilk ziyarette kendiliginden, sonra "Nasil kullanilir?" dugmesiyle ---
 const TOUR = [
   [".chart", "Diş seçimi", "Şemadaki bir dişe dokunun. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
   [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar modelajı adım adım gösterir."],
   ["#steplist", "Aşama listesi", "Bir aşamaya dokunun; o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar. Tümü, bütün aşamaları yan yana dizer."],
-  ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu 30 mm olacak şekilde büyütülmüştür."],
+  ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu Wheeler ölçü tablosundakinin 3 katı olacak şekilde büyütülmüştür."],
   ["#presets", "Bakış yönü", "B bukkal, L lingual, M mezial, D distal, O oklüzal. Dokununca kamera o yüze döner."],
   ["canvas#view", "Döndürme ve yakınlaştırma", "Sürükleyerek çevirin. Telefonda iki parmakla yakınlaştırın ve kaydırın; bilgisayarda tekerlek ve sağ tık kullanın."],
   ["#pager", "Aşamalar arasında geçiş", "Oklarla bir önceki ya da sonraki aşamaya geçin; tam ekranda da çalışır."],
@@ -691,7 +693,7 @@ function tour() {
   addEventListener("resize", place); addEventListener("keydown", key); show();
 }
 $("helpbtn").addEventListener("click", tour);
-Promise.all([fetch("data/manifest.json").then(r => r.json()), getJSON("data/landmarks.json"), getJSON("data/olcu.json")]).then(([m, lm, ol]) => {
+Promise.all([fetch("data/manifest.json", { cache: "no-cache" }).then(r => r.json()), getJSON("data/landmarks.json"), getJSON("data/olcu.json")]).then(([m, lm, ol]) => {
   manifest = m; LM = lm; OLCU = ol; buildChart(); buildSteps(); buildTools(); fromHash(); sync(); show();
   try { if (!localStorage.getItem("tur-v1")) setTimeout(tour, 600); } catch (e) {}
 }).catch(() => { $("status").textContent = "Model listesi yüklenemedi. Sayfayı yenileyin."; });
