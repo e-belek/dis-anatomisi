@@ -265,15 +265,15 @@ body.lock { overflow: hidden; }
 // asama aciklamalari, dosya adindaki asama adina gore (dis basina asama sayisi degisebilir: ust/alt molar ve premolarda 8, on dislerde 7)
 const STAGE_INFO = {
   blok_cizim: ["Blok ve çizim", "Blok, dişin en büyük genişliğine ve boyuna göre hazırlanır. Bukkal yüze bukkalden görülen dış hat, mezial ve distal yüzlere mezialden görülen dış hat çizilir. Orta hat, kronun üçte birlik bölüm çizgileri ve bloğu çevreleyen servikal hat eklenir."],
-  birinci_kesim_bukkal: ["Birinci kesim", "Bukkal dış hat boyunca kesilir, servikal hat bütün yüzlerde derinleştirilir. Hedef: en büyük ve servikal meziodistal genişlik, servikale doğru daralma, temas alanlarının yeri."],
-  ikinci_kesim_proksimal: ["İkinci kesim", "Proksimal dış hat boyunca kesilir, servikal hat yeniden derinleştirilir. Hedef: en büyük ve servikal bukkolingual genişlik, bukkal ve lingual kontur yüksekliklerinin yeri."],
+  birinci_kesim_bukkal: ["Birinci kesim", "Bukkal (ön dişlerde labial) dış hat boyunca kesilir, servikal hat bütün yüzlerde derinleştirilir. Hedef: en büyük ve servikal meziodistal genişlik, servikale doğru daralma, temas alanlarının yeri."],
+  ikinci_kesim_proksimal: ["İkinci kesim", "Proksimal dış hat boyunca kesilir, servikal hat yeniden derinleştirilir. Hedef: en büyük ve servikal bukkolingual (ön dişlerde labiolingual) genişlik, bukkal (labial) ve lingual kontur yüksekliklerinin yeri."],
   okluzal_kesim: ["Oklüzal kesim", "Oklüzalden (ön dişlerde insizalden) görülen dış hat boyunca kesilir; kronun bu yöndeki çevresi belirir."],
-  ara_form: ["Ara form", "Hat ve nokta açıları düz yüzlerle kırılır: kronda pahlar, kökte her kök ayrı ayrı inceltilir; servikal hat yerinde kalır. Arka dişlerde oklüzal tablaya tüberkül tepeleri ve fossa yerleri nokta olarak işaretlenir."],
-  yuvarlatma: ["Yuvarlatma", "Hat ve nokta açıları yuvarlatılır; bukkal, lingual ve proksimal yüzler (kron ve kök) dışbükey hâle getirilir. Servikal hat proksimalde oklüzale doğru kavis yapar. Arka dişlerde oklüzal tablanın içi korunur."],
-  tuberkul_duzlemleri: ["Tüberkül düzlemleri", "Her tüberkül, tepesi işaretli uçta olan dört yüzlü bir piramit olarak kesilir. Kenarlar mezial ve distal tüberkül sırtları, transvers sırt ve bukkal (lingual) sırttır; yüzler tüberkül eğimleridir. Piramitlerin buluştuğu çizgiler olukların yerini verir."],
+  ara_form: ["Ara form", "Çizgi ve nokta açıları düz yüzlerle kırılır: kronda eğimler, kökte her kök ayrı ayrı inceltilir; servikal hat yerinde kalır. Arka dişlerde oklüzal tablaya tüberkül tepeleri ve fossa yerleri nokta olarak işaretlenir."],
+  yuvarlatma: ["Yuvarlatma", "Çizgi ve nokta açıları yuvarlatılır; bukkal, lingual ve proksimal yüzler (kron ve kök) dışbükey hâle getirilir. Servikal hat proksimalde oklüzale doğru kavis yapar. Arka dişlerde oklüzal tabla, tüberkül yüzleri ve oluklar olduğu gibi kalır; yalnız yan yüzler yuvarlanır."],
+  tuberkul_duzlemleri: ["Tüberkül düzlemleri", "Her tüberkül, tepesi işaretli uçta olan dört yüzlü bir piramit olarak kesilir. Kenarlar mezial ve distal tüberkül sırtları, transvers sırt ve bukkal veya lingual sırttır; yüzler tüberkül eğimleridir. Piramitlerin buluştuğu çizgiler olukların yerini verir."],
   ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (santral oluk, bukkal ve lingual oluklar) ve fossalar düzlemler üzerine oyulur. Tüberkül yüzleri hâlâ düzdür."],
-  anatomik_form: ["Anatomik form", "Arka dişlerde tüberkül sırtları ve eğimleri şekillenir, fossalar tamamlanır; işaret noktaları kaybolur. Ön dişlerde singulum ve lingual fossa şekillenir."],
-  bitmis_dis: ["Bitmiş diş", "İnce ayrıntılar (yardımcı oluklar, çukurcuklar, marjinal sırtlar) işlenir; yüzey düzeltilip parlatılır."]};
+  anatomik_form: ["Anatomik form", "Arka dişlerde düz tüberkül yüzleri yuvarlanır; sırtlar ve eğimler son biçimini alır, fossalar tamamlanır; işaret noktaları kaybolur. Ön dişlerde singulum ve lingual fossa şekillenir."],
+  bitmis_dis: ["Bitmiş diş", "Yüzey düzeltilip parlatılır. Yardımcı oluklar ve çukurcuklar bu aşamada işlenir; bu modellerin yüzeyi düz olduğundan ekranda görünmezler, ders kitabındaki çizimlere göre eklenmelidir."]};
 const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
 const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
 const ALL_TEXT = ["Tüm aşamalar yan yana", "Bloktan bitmiş dişe kadar her aşama. Bir aşamaya dokunarak tek başına büyük görebilir, okla ileri geri gidebilirsiniz."];
