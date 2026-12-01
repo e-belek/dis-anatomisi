@@ -342,7 +342,7 @@ function creased(pos, idx, crease = 40) {
   return { out, nrm };
 }
 
-function makeMesh(buf, p, mirror, crease = 40) {
+function makeMesh(buf, p, mirror, crease = 40, lines = false) {
   let pos = new Float32Array(buf, p.pos, p.nv * 3).map(v => v * K), idx = new Uint16Array(buf, p.idx, p.ni);   // veri 2:1, gosterim kron 30 mm
   if (mirror) { // meziodistal (Y) ayna; ucgen sirasi ters cevrilir ki yuzler disa baksin
     pos = pos.slice(); for (let i = 1; i < pos.length; i += 3) pos[i] = -pos[i];
@@ -353,7 +353,15 @@ function makeMesh(buf, p, mirror, crease = 40) {
   g.setAttribute("position", new THREE.BufferAttribute(out, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(nrm, 3));
   g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.computeBoundingBox();
-  const mesh = new THREE.Mesh(g, new THREE.MeshMatcapMaterial({ matcap: matcap(material) }));
+  if (lines) { // blok asamasi: cizgi oyuklari yuzeye paralel oldugu icin tam karsidan gorunmez -> blok yuzeyinin icinde kalan noktalar koyu boyanir
+    const b = g.boundingBox, P = g.attributes.position.array, col = new Float32Array(P.length);
+    for (let i = 0; i < P.length; i += 3) {
+      const d = Math.min(P[i] - b.min.x, b.max.x - P[i], P[i+1] - b.min.y, b.max.y - P[i+1], P[i+2] - b.min.z, b.max.z - P[i+2]);
+      const dark = d > 0.05; col[i] = dark ? 0.28 : 1; col[i+1] = dark ? 0.25 : 1; col[i+2] = dark ? 0.24 : 1;
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  }
+  const mesh = new THREE.Mesh(g, new THREE.MeshMatcapMaterial({ matcap: matcap(material), vertexColors: lines }));
   mesh.userData.c = c; mesh.userData.mirror = mirror;  // isaret koordinatlari ayni kaydirma ve aynayla tasinir
   return mesh;
 }
@@ -399,7 +407,7 @@ async function show(refit = true) {
   target = keys.length > 1 ? faceQuat(face) : new THREE.Quaternion();   // tek modelde dis sabit, kamera gider
   let y = 0;
   keys.forEach((k, i) => {
-    const m = makeMesh(buf, t.parts[k], mirrored(fdi), /^s[1-4]$/.test(k) ? 12 : 40), /* kesim asamalari: duz yuzler keskin */ bb = m.geometry.boundingBox;
+    const m = makeMesh(buf, t.parts[k], mirrored(fdi), /^s[1-4]$/.test(k) ? 12 : 40, k === "s1"), /* kesim asamalari: duz yuzler keskin */ bb = m.geometry.boundingBox;
     const slot = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) + 6;
     m.position.set(0, y + slot / 2, 0); y += slot;
     m.quaternion.copy(target); settle(m);
