@@ -274,6 +274,7 @@ const STAGE_INFO = {
   ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (santral oluk, bukkal ve lingual oluklar) ve fossalar düzlemler üzerine oyulur. Tüberkül yüzleri hâlâ düzdür."],
   anatomik_form: ["Anatomik form", "Arka dişlerde düz tüberkül yüzleri yuvarlanır; sırtlar ve eğimler son biçimini alır, fossalar tamamlanır; işaret noktaları kaybolur. Ön dişlerde singulum ve lingual fossa şekillenir."],
   bitmis_dis: ["Bitmiş diş", "Yüzey düzeltilip parlatılır. Yardımcı oluklar ve çukurcuklar bu aşamada işlenir; bu modellerin yüzeyi düz olduğundan ekranda görünmezler, ders kitabındaki çizimlere göre eklenmelidir."]};
+const FLAT = new Set(["blok_cizim", "birinci_kesim_bukkal", "ikinci_kesim_proksimal", "okluzal_kesim", "ara_form", "tuberkul_duzlemleri", "ana_oluklar"]);   // duz yuzlu asamalar
 const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
 const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
 const ALL_TEXT = ["Tüm aşamalar yan yana", "Bloktan bitmiş dişe kadar her aşama. Bir aşamaya dokunarak tek başına büyük görebilir, okla ileri geri gidebilirsiniz."];
@@ -423,7 +424,7 @@ async function show(refit = true) {
   target = keys.length > 1 ? faceQuat(face) : new THREE.Quaternion();   // tek modelde dis sabit, kamera gider
   let y = 0;
   keys.forEach((k, i) => {
-    const m = makeMesh(buf, t.parts[k], mirrored(fdi), /^s[1-4]$/.test(k) ? 12 : 40, k === "s1"), /* kesim asamalari: duz yuzler keskin */ bb = m.geometry.boundingBox;
+    const m = makeMesh(buf, t.parts[k], mirrored(fdi), FLAT.has(t.parts[k].ad) ? 12 : 40, k === "s1"), /* duz yuzlu asamalar keskin */ bb = m.geometry.boundingBox;
     const slot = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) + 6;
     m.position.set(0, y + slot / 2, 0); y += slot;
     m.quaternion.copy(target); settle(m);
