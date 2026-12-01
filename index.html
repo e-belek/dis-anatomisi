@@ -193,6 +193,20 @@ body.lock { overflow: hidden; }
   .view:not(.full):not(:fullscreen) .faces { order: 6; flex-basis: 100%; max-width: none; }   /* telefonda yonler ikinci satirda */
   .mats button { width: 40px; padding: 0; } .mats .t, .scale .t { display: none; }   /* dar ekranda yalniz renk */
 }
+/* tanitim turu: hedef oge aydinlatilir, yaninda kisa aciklama kartı */
+.help { margin-left: 8px; display: inline-block; margin-top: 10px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: inherit; font-size: 0.82rem; background: var(--panel); cursor: pointer; }
+.help:hover, .help:focus-visible { border-color: var(--ink); }
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour .spot { position: fixed; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(10, 12, 15, 0.62); outline: 2px solid var(--wax); transition: all 0.25s ease; pointer-events: none; }
+.tour .card { position: fixed; width: min(320px, calc(100vw - 24px)); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: top 0.25s ease, left 0.25s ease; }
+.tour .card h4 { margin: 0 0 6px; font-family: var(--f-head); font-size: 1.05rem; }
+.tour .card p { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.45; }
+.tour .nav { display: flex; align-items: center; gap: 8px; }
+.tour .nav .n { color: var(--muted); font-size: 0.78rem; margin-right: auto; font-family: var(--f-mono); }
+.tour .nav button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.tour .nav button.go { background: var(--wax); color: var(--wax-ink); border-color: var(--wax); }
+.tour .nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tour .skip { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -200,7 +214,7 @@ body.lock { overflow: hidden; }
   <header>
     <h1>Diş Anatomisi</h1>
     <div class="sub">Daimi dişler ve modelaj aşamaları (bukkal kron boyu 30 mm)</div>
-    <a class="dl" href="dis_cizimleri.pdf" download>Diş çizimlerini indir (PDF, 0,5 MB)</a>
+    <a class="dl" href="dis_cizimleri.pdf" download>Diş çizimlerini indir (PDF, 0,5 MB)</a><button type="button" class="help" id="helpbtn">Nasıl kullanılır?</button>
   </header>
 
   <section class="chart" aria-label="Diş seçimi">
@@ -634,7 +648,51 @@ function fromHash() {
 addEventListener("hashchange", () => { if (fromHash()) { sync(); show(); } });
 
 const getJSON = u => fetch(u).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+// --- tanitim turu: ilk ziyarette kendiliginden, sonra "Nasil kullanilir?" dugmesiyle ---
+const TOUR = [
+  [".chart", "Diş seçimi", "Şemadaki bir dişe dokunun. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
+  [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar modelajı adım adım gösterir."],
+  ["#steplist", "Aşama listesi", "Bir aşamaya dokunun; o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar. Tümü, bütün aşamaları yan yana dizer."],
+  ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu 30 mm olacak şekilde büyütülmüştür."],
+  ["#presets", "Bakış yönü", "B bukkal, L lingual, M mezial, D distal, O oklüzal. Dokununca kamera o yüze döner."],
+  ["canvas#view", "Döndürme ve yakınlaştırma", "Sürükleyerek çevirin. Telefonda iki parmakla yakınlaştırın ve kaydırın; bilgisayarda tekerlek ve sağ tık kullanın."],
+  ["#pager", "Aşamalar arasında geçiş", "Oklarla bir önceki ya da sonraki aşamaya geçin; tam ekranda da çalışır."],
+  ["#mats", "Malzeme", "Modeli alçı, gri ya da kırmızı mum görünümünde izleyin."],
+  ["#lmtog", "Oluşumlar", "Tüberkül, sırt, oluk gibi anatomik oluşumları numaralarla gösterir. Numaraya dokununca adı çıkar."],
+  ["#fs", "Tam ekran", "Modeli tam ekranda açar. Yön düğmeleri sağ kenara geçer."],
+  [".dl", "Diş çizimleri", "Beş yönden milimetrik ızgaralı diş çizimlerini PDF olarak indirin. Her sayfadaki QR kod o dişi burada açar."],
+];
+function tour() {
+  // asama listesi ve gecis oklari gorunsun diye tur aşamalar gorunumunde baslar
+  if (mode !== "stages") { document.querySelector('.fsmodes [data-mode="stages"]').click(); return setTimeout(tour, 400); }
+  const steps = TOUR.filter(([sel]) => { const e = document.querySelector(sel); return e && !e.hidden && e.getClientRects().length; });
+  if (!steps.length) return;
+  const root = document.createElement("div"); root.className = "tour"; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
+  root.innerHTML = `<div class="spot"></div><div class="card" aria-live="polite"><button type="button" class="skip">Kapat</button><h4></h4><p></p><div class="nav"><span class="n"></span><button type="button" class="back">Geri</button><button type="button" class="go">İleri</button></div></div>`;
+  document.body.appendChild(root);
+  const spot = root.querySelector(".spot"), card = root.querySelector(".card"), back = root.querySelector(".back"), go = root.querySelector(".go");
+  let i = 0;
+  const place = () => {
+    const el = document.querySelector(steps[i][0]); const r = el.getBoundingClientRect(), pad = 6;
+    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + 2 * pad + "px", height: r.height + 2 * pad + "px" });
+    const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight, m = 12;
+    let top = r.bottom + pad + m; if (top + ch > vh - m) top = r.top - pad - m - ch; if (top < m) top = Math.min(vh - ch - m, Math.max(m, r.top + 20));
+    card.style.top = top + "px"; card.style.left = Math.min(vw - cw - m, Math.max(m, r.left + r.width / 2 - cw / 2)) + "px";
+  };
+  const show = () => {
+    const [sel, h, t] = steps[i]; card.querySelector("h4").textContent = h; card.querySelector("p").textContent = t;
+    card.querySelector(".n").textContent = `${i + 1} / ${steps.length}`; back.hidden = i === 0; go.textContent = i === steps.length - 1 ? "Bitir" : "İleri";
+    document.querySelector(sel).scrollIntoView({ block: "center", behavior: "instant" }); requestAnimationFrame(place); go.focus();
+  };
+  const end = () => { root.remove(); removeEventListener("resize", place); removeEventListener("keydown", key); try { localStorage.setItem("tur-v1", "1"); } catch (e) {} };
+  const key = e => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft" && i) { i--; show(); } };
+  const next = () => { if (i < steps.length - 1) { i++; show(); } else end(); };
+  go.onclick = next; back.onclick = () => { i--; show(); }; root.querySelector(".skip").onclick = end;
+  addEventListener("resize", place); addEventListener("keydown", key); show();
+}
+$("helpbtn").addEventListener("click", tour);
 Promise.all([fetch("data/manifest.json").then(r => r.json()), getJSON("data/landmarks.json"), getJSON("data/olcu.json")]).then(([m, lm, ol]) => {
   manifest = m; LM = lm; OLCU = ol; buildChart(); buildSteps(); buildTools(); fromHash(); sync(); show();
+  try { if (!localStorage.getItem("tur-v1")) setTimeout(tour, 600); } catch (e) {}
 }).catch(() => { $("status").textContent = "Model listesi yüklenemedi. Sayfayı yenileyin."; });
 </script>
