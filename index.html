@@ -205,6 +205,10 @@ body.lock { overflow: hidden; }
 .tour .nav .n { color: var(--muted); font-size: 0.78rem; margin-right: auto; font-family: var(--f-mono); }
 .tour .nav button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
 .tour .nav button.go { background: var(--wax); color: var(--wax-ink); border-color: var(--wax); }
+.guncel { position: fixed; right: 16px; bottom: 16px; z-index: 40; width: min(340px, calc(100vw - 32px)); background: var(--panel); color: var(--ink); border: 1px solid var(--wax); border-radius: 12px; padding: 14px 16px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.guncel h4 { margin: 0 0 6px; font-family: var(--f-head); font-size: 1.05rem; }
+.guncel ul { margin: 0 0 12px; padding-left: 18px; font-size: 0.9rem; line-height: 1.45; }
+.guncel button { font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--wax); background: var(--wax); color: var(--wax-ink); cursor: pointer; }
 .tour .nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .tour .skip { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -213,8 +217,8 @@ body.lock { overflow: hidden; }
 <div class="app" lang="tr">
   <header>
     <h1>Diş Anatomisi</h1>
-    <div class="sub">Daimi dişler ve modelaj aşamaları (kron boyu ders kitabı × 3)</div>
-    <a class="dl" href="dis_cizimleri.pdf" download>Diş çizimlerini indir (PDF, 0,5 MB)</a><button type="button" class="help" id="helpbtn">Nasıl kullanılır?</button>
+    <div class="sub">Daimi dişler ve modelaj aşamaları</div>
+    <a class="dl" href="dis_cizimleri.pdf" download>Diş çizimlerini indir (PDF, 0,7 MB)</a><button type="button" class="help" id="helpbtn">Nasıl kullanılır?</button>
   </header>
 
   <section class="chart" aria-label="Diş seçimi">
@@ -573,7 +577,7 @@ function measTable(t) {
   const keys = mode === "stages" && STAGE_ROWS[stage] ? STAGE_ROWS[stage] : ["boy", "kron_b", "kok", "md_max", "md_serv", "bl_max", "bl_serv"];
   const f = v => v.toFixed(1).replace(".", ",");
   const cell = (k, x) => k === "blok" ? o.blok.map(v => f(v * x)).join(" × ") : f(o[k] * x);
-  return `<caption>Kontrol ölçüleri (mm)</caption><thead><tr><th>Ölçü</th><th>Gerçek</th><th class="k">Model ${o.olcek.toFixed(2).replace(".", ",")}:1</th></tr></thead><tbody>` +
+  return `<caption>Kontrol ölçüleri (mm)</caption><thead><tr><th>Ölçü</th><th>Gerçek</th><th class="k">Model ${Math.abs(o.olcek - Math.round(o.olcek)) < 0.05 ? Math.round(o.olcek) : o.olcek.toFixed(2).replace(".", ",")}:1</th></tr></thead><tbody>` +
     keys.map(k => `<tr><th>${ROWS[k][0]}</th><td>${cell(k, 0.5)}</td><td class="k">${cell(k, kOf(t))}</td></tr>`).join("") + "</tbody>";
 }
 
@@ -694,8 +698,19 @@ function tour() {
   addEventListener("resize", place); addEventListener("keydown", key); show();
 }
 $("helpbtn").addEventListener("click", tour);
+// guncelleme notu: yalniz sayfayi daha once acmis olanlara (tur-v1 var), bir kez
+const GUNCEL = "guncel-2026-12";
+function guncelNot() {
+  const d = document.createElement("div"); d.className = "guncel"; d.setAttribute("role", "status");
+  d.innerHTML = '<h4>Sayfa güncellendi</h4><ul><li>Dişler artık ders kitabı (Wheeler) ölçülerinde: kron ve kök boyu, meziodistal ve bukkolingual genişlik.</li><li>Modeller ve çizimler tam 3:1 ölçekte.</li><li>Diş çizimleri PDF dosyasını daha önce indirdiyseniz yenisini indirin.</li></ul><button type="button">Tamam</button>';
+  d.querySelector("button").onclick = () => { d.remove(); try { localStorage.setItem(GUNCEL, "1"); } catch (e) {} };
+  document.body.appendChild(d);
+}
 Promise.all([fetch("data/manifest.json", { cache: "no-cache" }).then(r => r.json()), getJSON("data/landmarks.json"), getJSON("data/olcu.json")]).then(([m, lm, ol]) => {
   manifest = m; LM = lm; OLCU = ol; buildChart(); buildSteps(); buildTools(); fromHash(); sync(); show();
-  try { if (!localStorage.getItem("tur-v1")) setTimeout(tour, 600); } catch (e) {}
+  try {
+    if (!localStorage.getItem("tur-v1")) { localStorage.setItem(GUNCEL, "1"); setTimeout(tour, 600); }   // yeni ziyaretci: not gosterilmez
+    else if (!localStorage.getItem(GUNCEL)) guncelNot();
+  } catch (e) {}
 }).catch(() => { $("status").textContent = "Model listesi yüklenemedi. Sayfayı yenileyin."; });
 </script>
