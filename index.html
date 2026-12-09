@@ -670,23 +670,30 @@ function tour() {
   document.body.appendChild(root);
   const spot = root.querySelector(".spot"), card = root.querySelector(".card"), back = root.querySelector(".back"), go = root.querySelector(".go");
   let i = 0;
-  const place = () => {
-    const el = document.querySelector(steps[i][0]); const r = el.getBoundingClientRect(), pad = 6;
+  // kart hedefin altina, sigmazsa ustune konur. Ikisine de sigmiyorsa once sayfa kaydirilip hedef serit altina alinir
+  // (altinda karta yer acilir); yine sigmiyorsa kart ekranin ust ya da alt kenarina, hedefi en az orten tarafa konur.
+  const SERIT = 52;
+  const place = kaydir => {
+    const el = document.querySelector(steps[i][0]); let r = el.getBoundingClientRect(); const pad = 6;
+    const sigar = () => r.bottom + pad + 12 + card.offsetHeight <= innerHeight - 12 || r.top - pad - 12 - card.offsetHeight >= 12;
+    if (kaydir === true && !sigar()) { scrollBy(0, r.top - SERIT - 18); r = el.getBoundingClientRect(); }
     Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + 2 * pad + "px", height: r.height + 2 * pad + "px" });
     const cw = card.offsetWidth, ch = card.offsetHeight, vw = innerWidth, vh = innerHeight, m = 12;
-    let top = r.bottom + pad + m; if (top + ch > vh - m) top = r.top - pad - m - ch; if (top < m) top = Math.min(vh - ch - m, Math.max(m, r.top + 20));
+    let top = r.bottom + pad + m; if (top + ch > vh - m) top = r.top - pad - m - ch;
+    if (top < m) top = (m + ch - r.top) <= (r.bottom - (vh - ch - m)) ? m : vh - ch - m;   // ustten ortme <= alttan ortme ise uste
     card.style.top = top + "px"; card.style.left = Math.min(vw - cw - m, Math.max(m, r.left + r.width / 2 - cw / 2)) + "px";
   };
   const show = () => {
     const [sel, h, t] = steps[i]; card.querySelector("h4").textContent = h; card.querySelector("p").textContent = t;
     card.querySelector(".n").textContent = `${i + 1} / ${steps.length}`; back.hidden = i === 0; go.textContent = i === steps.length - 1 ? "Bitir" : "İleri";
-    document.querySelector(sel).scrollIntoView({ block: "center", behavior: "instant" }); requestAnimationFrame(place); go.focus();
+    document.querySelector(sel).scrollIntoView({ block: "center", behavior: "instant" }); requestAnimationFrame(() => place(true)); go.focus();
   };
-  const end = () => { root.remove(); removeEventListener("resize", place); removeEventListener("keydown", key); try { localStorage.setItem("tur-v1", "1"); } catch (e) {} };
+  const yerles = () => place();   // boyut degisince ya da sayfa kayinca cerceve hedefi izler
+  const end = () => { root.remove(); removeEventListener("resize", yerles); removeEventListener("scroll", yerles); removeEventListener("keydown", key); try { localStorage.setItem("tur-v1", "1"); } catch (e) {} };
   const key = e => { if (e.key === "Escape") end(); else if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft" && i) { i--; show(); } };
   const next = () => { if (i < steps.length - 1) { i++; show(); } else end(); };
   go.onclick = next; back.onclick = () => { i--; show(); }; root.querySelector(".skip").onclick = end;
-  addEventListener("resize", place); addEventListener("keydown", key); show();
+  addEventListener("resize", yerles); addEventListener("scroll", yerles, { passive: true }); addEventListener("keydown", key); show();
 }
 $("helpbtn").addEventListener("click", tour);
 // guncelleme notu: yalniz sayfayi daha once acmis olanlara (tur-v1 var), bir kez
