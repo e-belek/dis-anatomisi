@@ -20,7 +20,7 @@
   --wax: var(--kimlik); --wax-ink: var(--murekkep);                 /* secili oge dolgusu ve ustundeki yazi */
   --wax-soft: color-mix(in srgb, var(--kimlik) 32%, var(--panel));  /* uzerine gelince */
   --wax-yazi: #a8361a;                                              /* acik zeminde vurgu yazisi (mercan krem ustunde okunmaz) */
-  --stone: #eadfc6; --grid: #34314a;                                /* alci rengi, sahne izgarasi */
+  --stone: #eadfc6; --grid: #34314a;                                /* alci rengi, zemin lekesi */
 }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) { --wax-yazi: var(--mercan); } }
 :root[data-tema="koyu"], .view { --wax-yazi: var(--mercan); }
@@ -136,7 +136,9 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .chip { flex: none; height: 50px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 800 var(--k2) var(--f); color: var(--yazi); }
 .icon:hover, .chip:hover { background: var(--wax-soft); }
 .icon[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--wax); color: var(--wax-ink); }
-.scale { margin-left: auto; font: 500 var(--k1)/1.45 var(--f-mono); color: var(--soluk); pointer-events: none; white-space: nowrap; }
+/* olcek cubugu: boyu yakinlastirmayla degisir (izgaranin olcek isini ustlenir) */
+.scale { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font: 500 var(--k1)/1 var(--f-mono); color: var(--soluk); pointer-events: none; white-space: nowrap; }
+.scale i { display: block; height: 7px; box-sizing: border-box; border: 2px solid var(--soluk); border-top: 0; }
 /* tam ekranda hangi dis oldugu kaybolmasin */
 /* tam ekranda ust serit: 1) dis adi (+ genis ekranda sagda mod secici) 2) mod secici (telefonda) 3) bakis yonleri */
 .tag { display: none; flex: 1 1 auto; min-width: 0; font-family: var(--f); font-weight: 800; letter-spacing: -0.02em; font-size: 1.1rem; padding-left: 4px;
@@ -209,7 +211,7 @@ body.lock { overflow: hidden; }
   <header>
     <h1>Diş anatomisi</h1>
     <div class="sub">Daimi dişler ve modelaj aşamaları</div>
-    <a class="dl dugme kucuk" href="dis_cizimleri.pdf" download>Çizimler (PDF, 0,7 MB)</a><button type="button" class="help dugme kucuk ikincil" id="helpbtn">Nasıl kullanılır?</button>
+    <a class="dl dugme kucuk" href="dis_cizimleri.pdf" download>Çizimler (PDF, 1,3 MB)</a><button type="button" class="help dugme kucuk ikincil" id="helpbtn">Nasıl kullanılır?</button>
   </header>
 
   <section class="chart" aria-label="Diş seçimi">
@@ -246,7 +248,7 @@ body.lock { overflow: hidden; }
     <div class="bar bottom">
       <div class="seg mats" role="group" aria-label="Malzeme" id="mats"></div>
       <button type="button" class="chip" id="lmtog" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>Oluşumlar</span></button>
-      <span class="scale" title="Izgara aralığı 10 mm"><span class="t">ızgara </span>10 mm</span>
+      <span class="scale" title="Ölçek"><i id="olcek"></i><span id="olcekmm"></span></span>
     </div>
     <div class="status" id="status">Model yükleniyor…</div>
   </div>
@@ -273,7 +275,7 @@ const FLAT = new Set(["blok_cizim", "birinci_kesim_bukkal", "ikinci_kesim_proksi
 const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
 const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
 const ALL_TEXT = ["Tüm aşamalar yan yana", "Bloktan bitmiş dişe kadar her aşama. Bir aşamaya dokunarak tek başına büyük görebilir, okla ileri geri gidebilirsiniz."];
-const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle bukkal, lingual, mezial, distal ve oklüzal görünüşleri karşılaştırın; sürükleyerek serbestçe döndürün."];
+const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle beş görünüşü karşılaştırın; sürükleyerek döndürün. Yüz adları dişe göre değişir: ön dişte bukkal yerine labial, oklüzal yerine insizal; üst dişte lingual yerine palatinal denir. Çizimlerde (PDF) de aynı adlar kullanılır."];
 // FDI ikinci rakam -> veri adi; hucre genisligi icin ortalama kron MD genisligi (mm)
 const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. küçük azı"],
   ["2_premolar", "2. küçük azı"], ["1_molar", "1. büyük azı"], ["2_molar", "2. büyük azı"], ["3_molar", "3. büyük azı"]];
@@ -326,12 +328,43 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 1, 5000);
 camera.up.set(0, 0, 1);
-// OrbitControls kutupta (okluzalden/apikalden bakarken) kilitleniyordu; TrackballControls her yone doner. Yuz dugmesi dik konuma dondurur.
+// OrbitControls kutupta (okluzalden/apikalden bakarken) kilitleniyordu; serbest top (TrackballControls donusu) ise modeli yana yatiriyordu.
+// iki eksenli dondurme: yatay surukleme dik eksen (U) cevresinde, dikey surukleme sinirsiz devrilme.
+// Yana yatma ekseni yok (ufuk egilmez), kutupta kilit yok. Yakinlastirma ve kaydirma TrackballControls'ta kalir.
+function ikiEksen(cam, ctl, dom, U, E1) {
+  ctl.noRotate = true;
+  const E2 = U.clone().cross(E1), P = new Map(), h = new THREE.Vector3(), up = new THREE.Vector3(); let az, el, yon, aktif = false;
+  dom.addEventListener("pointerdown", e => {
+    P.set(e.pointerId, [e.clientX, e.clientY]); aktif = P.size === 1 && e.button === 0; if (!aktif) return;
+    const g = cam.position.clone().sub(ctl.target), r = g.length(); up.setFromMatrixColumn(cam.matrixWorld, 1);
+    el = Math.asin(Math.max(-1, Math.min(1, g.dot(U) / r))); h.copy(g).addScaledVector(U, -g.dot(U));
+    if (h.length() < r * 1e-3) h.copy(up).multiplyScalar(-Math.sign(el));   // tam tepeden bakis: yatay yon kameranin ust kenarindan okunur
+    az = Math.atan2(h.dot(E2), h.dot(E1));
+    if (h.length() >= r * 1e-3 && up.dot(U) < 0) { el = Math.PI - el; az += Math.PI; }   // kamera bas asagi
+    yon = Math.cos(el) < 0 ? -1 : 1;   // bas asagiyken yatay surukleme ters donmesin
+  });
+  addEventListener("pointermove", e => {
+    const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+    if (!aktif) return; const k = 2 * Math.PI / dom.clientHeight, r = cam.position.distanceTo(ctl.target); az -= yon * dx * k; el += dy * k;
+    h.copy(E1).multiplyScalar(Math.cos(az)).addScaledVector(E2, Math.sin(az));
+    cam.up.copy(U).multiplyScalar(Math.cos(el)).addScaledVector(h, -Math.sin(el));
+    cam.position.copy(ctl.target).addScaledVector(h, r * Math.cos(el)).addScaledVector(U, r * Math.sin(el));
+  });
+  const bitir = e => { P.delete(e.pointerId); aktif = false; }; addEventListener("pointerup", bitir); addEventListener("pointercancel", bitir);
+}
 const controls = new THREE.TrackballControls(camera, canvas);
 controls.rotateSpeed = 3; controls.panSpeed = 0.6; controls.zoomSpeed = 1.2; controls.staticMoving = true;
+ikiEksen(camera, controls, canvas, new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0));
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8f9a92, 0.55));
 const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(0.5, 0.7, 0.4); camera.add(key); scene.add(camera);
-let group = new THREE.Group(), grid = null, meshes = [];
+let group = new THREE.Group(), meshes = [];
+// zemin: izgara yerine disin altinda yumusak, yuvarlak leke; yalniz ustten gorunur (apikalden bakisi kapatmaz)
+const zemin = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.5, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+})();
+scene.add(zemin);
 scene.add(group);
 
 function creased(pos, idx, crease = 40) {
@@ -390,10 +423,11 @@ function faceQuat(f) {
 }
 let target = new THREE.Quaternion(), turning = 0, free = false;
 // surukleme baslayinca yon gecisi beklenmez: kamera ve model hemen kullaniciya birakilir, yon dugmesi secimden cikar
-controls.addEventListener("start", () => {
+const serbest = () => {
   if (turning > 0) { meshes.forEach(m => { m.quaternion.copy(target); settle(m); }); turning = 0; }
   snap = 0; if (!free) { free = true; sync(); }
-});
+};
+controls.addEventListener("start", serbest); canvas.addEventListener("pointerdown", serbest);
 // isaret aciklamasi: dokununca ac/kapa, baska yere dokununca kapanir
 $("lm").addEventListener("click", e => {
   const s = e.target.closest("span"); if (!s) return;
@@ -455,9 +489,7 @@ function fit(animate = false) {
   const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
   meshes.forEach((m, i) => { m.quaternion.copy(saved[i][0]); m.position.z = saved[i][1]; });
   const s = Math.max(size.x, size.y, size.z);
-  if (grid) scene.remove(grid);
-  const g = Math.ceil((Math.max(size.x, size.y) + 40) / 10) * 10;
-  grid = new THREE.GridHelper(g, g / 10, 0xffffff, 0xffffff); grid.rotation.x = Math.PI / 2; grid.material.color.set(css("--grid")); scene.add(grid);
+  zemin.scale.set(size.x + 36, size.y + 36, 1); zemin.position.set(c.x, c.y, 0);
   resize();
   const t = Math.tan(camera.fov * Math.PI / 360);
   const multi = meshes.length > 1;
@@ -480,7 +512,7 @@ function paint() {
   const t = matcap(material);
   meshes.forEach(m => { m.material.matcap = t; m.material.needsUpdate = true; });
   scene.background = new THREE.Color(css("--sahne"));
-  if (grid) grid.material.color.set(css("--grid"));
+  zemin.material.color.set(css("--grid"));
 }
 
 // yalniz CSS boyutu degisince true: kesirli piksel oraninda (Windows %125, telefon 2,75) tuval genisligi asagi
@@ -533,6 +565,11 @@ const v3 = new THREE.Vector3();
     if (snap.t >= 1) snap = 0;
   }
   controls.update(); renderer.render(scene, camera);
+  { // olcek cubugu: hedef uzakligindaki 1 mm kac piksel; cubuk en az 40 px olacak yuvarlak boy secilir
+    const ppm = canvas.clientHeight / (2 * camera.position.distanceTo(controls.target) * Math.tan(camera.fov * Math.PI / 360));
+    const mm = [1, 2, 5, 10, 20, 50].find(m => m * ppm >= 40) || 100, t = mm + " mm";
+    $("olcek").style.width = mm * ppm + "px"; if ($("olcekmm").textContent !== t) $("olcekmm").textContent = t;
+  }
   const w = canvas.clientWidth, h = canvas.clientHeight, spans = $("marks").children; let j = 0;
   meshes.forEach(m => {
     if (!m.userData.n) return; const el = spans[j++]; if (!el) return;
@@ -608,6 +645,11 @@ function sync() {
   document.querySelectorAll(".arch button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.fdi === fdi));
   document.querySelectorAll("#steplist button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.stage === stage));
   document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed", !free && b.dataset.face === face));
+  { // yon adlari dise gore: on diste labial ve insizal, arka diste bukkal ve okluzal; ustte palatinal, altta lingual
+    const on = fdi % 10 <= 3, ust = jawOf(fdi) === "ust", ad = { bukkal: on ? "Labial" : "Bukkal", okluzal: on ? "İnsizal" : "Oklüzal", lingual: ust ? "Palatinal" : "Lingual" };
+    for (const k in ad) { const b = document.querySelector(`#presets [data-face="${k}"]`), t = ad[k];
+      b.title = t; b.setAttribute("aria-label", t); b.children[0].textContent = t; b.children[1].textContent = on && !ust && t[0] === "L" ? t.slice(0, 2) : t[0]; }   // alt on diste Labial/Lingual: La, Li
+  }
   document.querySelectorAll(".modes button, .fsmodes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
   $("tname").textContent = nameOf(fdi); $("tfdi").textContent = fdi;
   $("tag").innerHTML = `<b>${fdi}</b>${nameOf(fdi)}`;
@@ -654,8 +696,8 @@ const TOUR = [
   [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar modelajı adım adım gösterir."],
   ["#steplist", "Aşama listesi", "Bir aşamaya dokunun; o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar."],
   ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu ders kitabı ölçü tablosundakinin 3 katı olacak şekilde büyütülmüştür."],
-  ["#presets", "Bakış yönü", "B bukkal, L lingual, M mezial, D distal, O oklüzal. Dokununca kamera o yüze döner."],
-  ["canvas#view", "Döndürme ve yakınlaştırma", "Sürükleyerek çevirin. Telefonda iki parmakla yakınlaştırın ve kaydırın; bilgisayarda tekerlek ve sağ tık kullanın."],
+  ["#presets", "Bakış yönü", "Düğmeler dişe göre adlanır: arka dişte bukkal ve oklüzal, ön dişte labial ve insizal; üst dişte palatinal, alt dişte lingual. Dokununca kamera o yüze döner."],
+  ["canvas#view", "Döndürme ve yakınlaştırma", "Yatay sürükleyince diş dik ekseni çevresinde döner. Dikey sürükleyince öne ya da arkaya devrilir; oklüzalin ötesine de geçer. Diş yana yatmaz. Telefonda iki parmakla yakınlaştırın ve kaydırın; bilgisayarda tekerlek ve sağ tık kullanın."],
   ["#pager", "Aşamalar arasında geçiş", "Oklarla bir önceki ya da sonraki aşamaya geçin; tam ekranda da çalışır."],
   ["#mats", "Malzeme", "Modeli alçı, gri ya da kırmızı mum görünümünde izleyin."],
   ["#lmtog", "Oluşumlar", "Tüberkül, sırt, oluk gibi anatomik oluşumları numaralarla gösterir. Numaraya dokununca adı çıkar."],
