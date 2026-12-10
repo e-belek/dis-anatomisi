@@ -255,7 +255,7 @@ body.lock { overflow: hidden; }
 <footer class="altbilgi">Modeller: University of Dundee, School of Dentistry (CC BY)</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TrackballControls.js"></script>
 <script>
 // asama aciklamalari, dosya adindaki asama adina gore (dis basina asama sayisi degisebilir: ust/alt molar ve premolarda 8, on dislerde 7)
 const STAGE_INFO = {
@@ -326,8 +326,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, 1, 5000);
 camera.up.set(0, 0, 1);
-const controls = new THREE.OrbitControls(camera, canvas);
-controls.enableDamping = true;
+// OrbitControls kutupta (okluzalden/apikalden bakarken) kilitleniyordu; TrackballControls her yone doner. Yuz dugmesi dik konuma dondurur.
+const controls = new THREE.TrackballControls(camera, canvas);
+controls.rotateSpeed = 3; controls.panSpeed = 0.6; controls.zoomSpeed = 1.2; controls.staticMoving = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8f9a92, 0.55));
 const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(0.5, 0.7, 0.4); camera.add(key); scene.add(camera);
 let group = new THREE.Group(), grid = null, meshes = [];
@@ -472,7 +473,7 @@ function fit(animate = false) {
     snap = { t: 0, a, b, daz, tf: controls.target.clone(), tt: homeTgt.clone() };
     return;
   }
-  snap = 0; controls.target.copy(homeTgt); camera.position.copy(homePos); controls.update();
+  snap = 0; camera.up.set(0, 0, 1); controls.target.copy(homeTgt); camera.position.copy(homePos); controls.update();
 }
 
 function paint() {
@@ -489,7 +490,7 @@ function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (w && h && (w !== lastW || h !== lastH)) {
     lastW = w; lastH = h;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); return true;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); controls.handleResize(); return true;
   }
   return false;
 }
@@ -527,7 +528,7 @@ const v3 = new THREE.Vector3();
   if (snap) { // yuz dugmesi: kamera hedefin etrafinda yorungeyle yeni yuze gider
     snap.t = Math.min(1, snap.t + 1 / 32); const e = snap.t < 0.5 ? 2 * snap.t * snap.t : 1 - (-2 * snap.t + 2) ** 2 / 2;
     const az = snap.a.az + snap.daz * e, el = snap.a.el + (snap.b.el - snap.a.el) * e, rr = snap.a.r + (snap.b.r - snap.a.r) * e;
-    controls.target.lerpVectors(snap.tf, snap.tt, e);
+    camera.up.set(0, 0, 1); controls.target.lerpVectors(snap.tf, snap.tt, e);
     camera.position.set(Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)).multiplyScalar(rr).add(controls.target);
     if (snap.t >= 1) snap = 0;
   }
@@ -585,7 +586,7 @@ function buildChart() {
 let stepsFor = "";
 function renderSteps(t) {   // asama listesi disin asama sayisina gore
   if (stepsFor === t.id) return; stepsFor = t.id;
-  $("steplist").innerHTML = [["0", "Tümü"], ...Array.from({ length: nStages(t) }, (_, i) => [String(i + 1), stageInfo(t, i + 1)[0]])]
+  $("steplist").innerHTML = Array.from({ length: nStages(t) }, (_, i) => [String(i + 1), stageInfo(t, i + 1)[0]])
     .map(([n, x]) => `<li><button type="button" data-stage="${n}" aria-pressed="false"><span class="n">${n === "0" ? "∑" : n}</span><span>${x}</span></button></li>`).join("");
 }
 function buildSteps() {
@@ -602,6 +603,7 @@ function buildTools() {
 function sync() {
   const t = toothOf(fdi), N = nStages(t);
   if (stage > N) stage = N;
+  if (mode === "stages" && stage < 1) stage = 1;   // "Tumu" (0) kaldirildi: asamalar 1'den baslar
   renderSteps(t);
   document.querySelectorAll(".arch button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.fdi === fdi));
   document.querySelectorAll("#steplist button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.stage === stage));
@@ -613,7 +615,7 @@ function sync() {
   $("steplist").hidden = mode !== "stages";
   $("pager").hidden = mode !== "stages";   // Tumu (0) dahil: 0 <-> 1..7 arasinda gezilir
   if (mode === "stages") {
-    $("pname").textContent = stage ? `${stage} · ${stageInfo(t, stage)[0]}` : "Tümü"; $("prev").disabled = stage === 0; $("next").disabled = stage === N;
+    $("pname").textContent = stage ? `${stage} · ${stageInfo(t, stage)[0]}` : "Tümü"; $("prev").disabled = stage <= 1; $("next").disabled = stage === N;
   }
   const d = mode === "full" ? FULL_TEXT : stage ? stageInfo(t, stage) : ALL_TEXT;
   $("dtitle").textContent = mode === "stages" && stage ? `${stage}. ${d[0]}` : d[0]; $("dtext").textContent = d[1];
@@ -629,12 +631,12 @@ function sync() {
   if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
 }
 document.querySelectorAll(".modes button, .fsmodes button").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; sync(); show(); }));
-$("prev").addEventListener("click", () => { if (stage > 0) { stage--; sync(); show(stage === 0); } });   // Tumu'ye donunce yeniden kadrajla
+$("prev").addEventListener("click", () => { if (stage > 1) { stage--; sync(); show(stage === 0); } });   // Tumu'ye donunce yeniden kadrajla
 $("next").addEventListener("click", () => { if (stage < nStages(toothOf(fdi))) { stage++; sync(); show(stage === 1); } });
 addEventListener("keydown", e => {
   if (mode !== "stages" || e.target.closest("input, textarea")) return;
   if (e.key === "ArrowRight" && stage < nStages(toothOf(fdi))) { stage++; sync(); show(stage === 1); }
-  if (e.key === "ArrowLeft" && stage > 0) { stage--; sync(); show(stage === 0); }
+  if (e.key === "ArrowLeft" && stage > 1) { stage--; sync(); show(stage === 0); }
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
 new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
@@ -650,7 +652,7 @@ const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() :
 const TOUR = [
   [".chart", "Diş seçimi", "Şemadaki bir dişe dokunun. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
   [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar modelajı adım adım gösterir."],
-  ["#steplist", "Aşama listesi", "Bir aşamaya dokunun; o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar. Tümü, bütün aşamaları yan yana dizer."],
+  ["#steplist", "Aşama listesi", "Bir aşamaya dokunun; o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar."],
   ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu ders kitabı ölçü tablosundakinin 3 katı olacak şekilde büyütülmüştür."],
   ["#presets", "Bakış yönü", "B bukkal, L lingual, M mezial, D distal, O oklüzal. Dokununca kamera o yüze döner."],
   ["canvas#view", "Döndürme ve yakınlaştırma", "Sürükleyerek çevirin. Telefonda iki parmakla yakınlaştırın ve kaydırın; bilgisayarda tekerlek ve sağ tık kullanın."],
