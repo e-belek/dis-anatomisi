@@ -3,9 +3,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Diş Anatomisi</title>
-<meta name="description" content="Daimi dişlerin 3B modelleri ve modelaj aşamaları. Diş Anatomisi ve Morfolojisi dersi için.">
-<meta property="og:title" content="Diş Anatomisi">
-<meta property="og:description" content="Daimi dişlerin 3B modelleri ve modelaj aşamaları.">
+<meta name="description" content="Daimi dişlerin 3B modelleri, yontu aşamaları ve çizimleri.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Diş için açık araçlar">
+<meta property="og:title" content="Diş anatomisi">
+<meta property="og:description" content="Daimi dişlerin 3B modelleri, yontu aşamaları ve çizimleri.">
+<meta property="og:url" content="https://e-belek.github.io/dis-anatomisi/">
+<meta property="og:image" content="https://e-belek.github.io/dis-anatomisi/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#211e30">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='6' fill='%23ffcf3f' stroke='%23141414' stroke-width='2'/%3E%3Ctext x='12' y='16.5' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='12' letter-spacing='-.6' fill='%23141414'%3Eeb%3C/text%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -13,7 +21,7 @@
 <script src="/ortak/tema.js"></script>
 <style>
 /* Yerlesim: solda FDI semasi + dis karti + asama listesi + olculer/isaretler; sagda tam boy 3B tabla.
-   Renkler modelaj laboratuvarindan: kirmizi modelaj mumu (vurgu), alci (dis), notr gri tezgah. */
+   Renkler laboratuvardan: kirmizi mum (vurgu), alci (dis), notr gri tezgah. */
 /* Renk, yazi, cerceve /ortak/tasarim.css icinden gelir; burada yalniz kimlik rengi ve bu sayfaya ozgu uc deger var. */
 :root {
   --kimlik: var(--mercan);
@@ -210,7 +218,7 @@ body.lock { overflow: hidden; }
 <div class="app" lang="tr">
   <header>
     <h1>Diş anatomisi</h1>
-    <div class="sub">Daimi dişler ve modelaj aşamaları</div>
+    <div class="sub">Daimi dişler ve yontu aşamaları</div>
     <a class="dl dugme kucuk" href="dis_cizimleri.pdf" download>Çizimler (PDF, 1,3 MB)</a><button type="button" class="help dugme kucuk ikincil" id="helpbtn">Nasıl kullanılır?</button>
   </header>
 
@@ -241,7 +249,7 @@ body.lock { overflow: hidden; }
       <div class="seg faces" role="group" aria-label="Bakış yönü" id="presets"></div>
       <button type="button" class="icon" id="fs" aria-pressed="false" aria-label="Tam ekran" title="Tam ekran"></button>
     </div>
-    <div class="hint">Sürükle: döndür<br>Tekerlek: yakınlaştır · Sağ tık: kaydır</div>
+    <div class="hint">Sürükle: döndür<br>Tekerlek: yakınlaştır - Sağ tık: kaydır</div>
     <div class="pager" id="pager" hidden>
       <button type="button" id="prev" aria-label="Önceki aşama">‹</button><span id="pname"></span><button type="button" id="next" aria-label="Sonraki aşama">›</button>
     </div>
@@ -681,7 +689,7 @@ function sync() {
   $("steplist").hidden = mode !== "stages";
   $("pager").hidden = mode !== "stages";   // Tumu (0) dahil: 0 <-> 1..7 arasinda gezilir
   if (mode === "stages") {
-    $("pname").textContent = stage ? `${stage} · ${stageInfo(t, stage)[0]}` : "Tümü"; $("prev").disabled = stage <= 1; $("next").disabled = stage === N;
+    $("pname").textContent = stage ? `${stage} - ${stageInfo(t, stage)[0]}` : "Tümü"; $("prev").disabled = stage <= 1; $("next").disabled = stage === N;
   }
   const d = mode === "full" ? FULL_TEXT : stage ? stageInfo(t, stage) : ALL_TEXT;
   $("dtitle").textContent = mode === "stages" && stage ? `${stage}. ${d[0]}` : d[0]; $("dtext").textContent = d[1];
@@ -717,7 +725,7 @@ const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() :
 // --- tanitim turu: ilk ziyarette kendiliginden, sonra "Nasil kullanilir?" dugmesiyle ---
 const TOUR = [
   [".chart", "Diş seçimi", "Şemadaki bir dişe dokunun. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
-  [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar modelajı adım adım gösterir."],
+  [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar yontuyu adım adım gösterir."],
   ["#steplist", "Aşama listesi", "Bir aşamaya dokunun; o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar."],
   ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu ders kitabı ölçü tablosundakinin 3 katı olacak şekilde büyütülmüştür."],
   ["#presets", "Bakış yönü", "Düğmeler dişe göre adlanır: arka dişte bukkal ve oklüzal, ön dişte labial ve insizal; üst dişte palatinal, alt dişte lingual. Dokununca kamera o yüze döner."],
