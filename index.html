@@ -414,6 +414,8 @@ function creased(pos, idx, crease = 40) {
     const l = Math.hypot(x, y, z) || 1; nrm[3*i] = x/l; nrm[3*i+1] = y/l; nrm[3*i+2] = z/l;
   }
   // keskin kenar olmayan koselerde (kose normali komsu yuzlerin ortalamasina yakin) yumusatilmis normal kullanilir
+  // duz yuzlu asamalarda (dar acili) yumusatma yapilmaz: duzlemlerin icinde yamali golge olusturuyordu
+  if (crease < 40) return { out, nrm };
   const yn = yumusakNormal(pos, idx, 1), ys = yumusakNormal(pos, idx);
   for (let i = 0; i < idx.length; i++) { const v = idx[i]*3;
     if (nrm[3*i]*yn[v] + nrm[3*i+1]*yn[v+1] + nrm[3*i+2]*yn[v+2] > 0.9) { nrm[3*i] = ys[v]; nrm[3*i+1] = ys[v+1]; nrm[3*i+2] = ys[v+2]; } }
