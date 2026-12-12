@@ -191,7 +191,13 @@ body.lock { overflow: hidden; }
   .seg button { padding: 0 4px; font-size: var(--k2); }
   .view:not(.full):not(:fullscreen) .fsmodes { flex: 1 1 auto; } .view:not(.full):not(:fullscreen) .fsmodes button { flex: 1 1 0; }
   .view:not(.full):not(:fullscreen) .faces { order: 6; flex-basis: 100%; max-width: none; }   /* telefonda yonler ikinci satirda */
-  .mats button { width: 44px; padding: 0; } .mats .t, .scale .t { display: none; }   /* dar ekranda yalniz renk */
+  /* dis semasi: dar disler (alt kesiciler 17 px) dokunmak icin kucuktu; sema kenara yaklasir, her dis en az 22 px */
+  .chart { margin-inline: -10px; } .arch { gap: 1px; } .arch .mid { margin: 0 2px; } .arch button { min-width: 22px; border-width: 1.5px; }
+  .mats button { width: 40px; padding: 0; } .mats .t, .scale .t { display: none; }   /* dar ekranda yalniz renk */
+  /* telefonda kutular kucuk: ust iki satir ve alt satir modelin ustunu daha az kapatir; olcek cubugu sigar */
+  .view:not(.full):not(:fullscreen) .bar { gap: 6px; } .view:not(.full):not(:fullscreen) .seg button { height: 34px; font-size: clamp(10px, 3.2vw, 12px); letter-spacing: -0.02em; }
+  .view:not(.full):not(:fullscreen) .faces button { flex: 1 1 auto; padding: 0 2px; }
+  .view:not(.full):not(:fullscreen) :is(.icon, .chip) { width: 44px; height: 44px; padding: 0; justify-content: center; } #lmtog span { display: none; }
 }
 /* tanitim turu: hedef oge aydinlatilir, yaninda kisa aciklama kartı */
 .help { margin-left: 8px; }
@@ -255,7 +261,7 @@ body.lock { overflow: hidden; }
     </div>
     <div class="bar bottom">
       <div class="seg mats" role="group" aria-label="Malzeme" id="mats"></div>
-      <button type="button" class="chip" id="lmtog" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>Oluşumlar</span></button>
+      <button type="button" class="chip" id="lmtog" aria-pressed="false" aria-label="Oluşumlar" title="Oluşumlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>Oluşumlar</span></button>
       <span class="scale" title="Ölçek"><i id="olcek"></i><span id="olcekmm"></span></span>
     </div>
     <div class="status" id="status">Model yükleniyor…</div>
@@ -601,7 +607,7 @@ const v3 = new THREE.Vector3();
   controls.update(); renderer.render(scene, camera);
   { // olcek cubugu: hedef uzakligindaki 1 mm kac piksel; cubuk en az 40 px olacak yuvarlak boy secilir
     const ppm = canvas.clientHeight / (2 * camera.position.distanceTo(controls.target) * Math.tan(camera.fov * Math.PI / 360));
-    const mm = [1, 2, 5, 10, 20, 50].find(m => m * ppm >= 40) || 100, t = mm + " mm";
+    const mm = [1, 2, 5, 10, 20, 50].find(m => m * ppm >= (canvas.clientWidth < 400 ? 24 : 40)) || 100, t = mm + " mm";   // telefonda cubuk kisa: alt satira sigar
     $("olcek").style.width = mm * ppm + "px"; if ($("olcekmm").textContent !== t) $("olcekmm").textContent = t;
   }
   const w = canvas.clientWidth, h = canvas.clientHeight, spans = $("marks").children; let j = 0;
@@ -735,6 +741,7 @@ const TOUR = [
   ["#pager", "Aşamalar arasında geçiş", "Oklarla bir önceki ya da sonraki aşamaya geçin; tam ekranda da çalışır."],
   ["#mats", "Malzeme", "Modeli alçı, gri ya da kırmızı mum görünümünde izleyin."],
   ["#lmtog", "Oluşumlar", "Tüberkül, sırt, oluk gibi anatomik oluşumları numaralarla gösterir. Numaraya dokununca adı çıkar."],
+  [".scale", "Ölçek", "Çubuğun boyu yazan ölçü kadardır; yakınlaştırdıkça değişir. Çubuğa cetvel tutun. Çubuk yazan boya gelince model yontu boyundadır. Yonttuğunuz dişi ekrana tutup karşılaştırın."],
   ["#fs", "Tam ekran", "Modeli tam ekranda açar. Yön düğmeleri sağ kenara geçer."],
   [".dl", "Diş çizimleri", "Beş yönden milimetrik ızgaralı diş çizimlerini PDF olarak indirin. Her sayfadaki QR kod o dişi burada açar."],
 ];
