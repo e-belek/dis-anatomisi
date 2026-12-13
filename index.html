@@ -136,6 +136,7 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .seg, .icon, .chip, .pager { background: var(--panel); border: 2px solid var(--cizgi); border-radius: var(--r-kucuk); box-shadow: 3px 3px 0 var(--golge); }
 .seg { display: flex; gap: 2px; padding: 3px; min-width: 0; box-sizing: border-box; }
 .faces { order: 3; flex: 1 1 auto; max-width: 430px; }
+.view:not(.full):not(:fullscreen) .faces { max-width: none; }   /* ust satir bosluksuz: yonler kalan genisligi doldurur */
 .seg button { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 9px; border: 0; background: transparent; border-radius: 8px; cursor: pointer;
   font: 800 var(--k2) var(--f); color: var(--yazi); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .seg button:hover { background: var(--wax-soft); }
@@ -144,6 +145,7 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .sw { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); }
 .mats button[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--wax-ink); }
 .icon { flex: none; width: 50px; height: 50px; display: grid; place-items: center; cursor: pointer; color: var(--yazi); padding: 0; }
+.view:not(.full):not(:fullscreen) .bar.top > .icon { height: auto !important; align-self: stretch; }   /* ponytail: yukseklik yandaki dugme sirasindan gelir; sabit 50px 1-3 px tasiyordu */
 .icon svg, .chip svg { width: 20px; height: 20px; }
 .chip { flex: none; height: 50px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 800 var(--k2) var(--f); color: var(--yazi); }
 .icon:hover, .chip:hover { background: var(--wax-soft); }
@@ -155,7 +157,7 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 @media (max-width: 560px) and (min-height: 521px) {
   /* asama oklari alt satirda, yalniz numara; asama adi ust baslikta */
   .view:is(.full, :fullscreen) .pager { position: static; transform: none; margin: 0 0 0 auto; }
-  .view:is(.full, :fullscreen) .uzun { display: none; } .view:is(.full, :fullscreen) .kisa { display: inline; } .view:is(.full, :fullscreen) #tagad { display: block; }
+  .view:is(.full, :fullscreen) .uzun { display: none; } .view:is(.full, :fullscreen) .kisa { display: inline; } .view:is(.full, :fullscreen) #tagad { display: block; } .view:is(.full, :fullscreen) #tagad:empty::before { content: "\00a0"; }   /* ponytail: bos satir yer tutar; asamalara gecince secim yeri kaymaz */
   .view.full .scale, .view:fullscreen .scale { position: fixed; top: calc(50% + 119px); right: max(16px, env(safe-area-inset-right, 0px)); margin: 0; transform-origin: top right; transform: rotate(-90deg) translateY(-100%); } }
 /* tam ekranda hangi dis oldugu kaybolmasin */
 /* tam ekranda ust serit: 1) dis adi (+ genis ekranda sagda mod secici) 2) mod secici (telefonda) 3) bakis yonleri */
@@ -189,6 +191,9 @@ body.lock { overflow: hidden; }
 .view.full .hint, .view:fullscreen .hint { display: none; }
 
 @media (max-width: 860px) {
+  /* mod secici gorunurken ust satir bosluksuz: mod secici satiri doldurur, tam ekran dugmesi yaninda; yonler ikinci satirda tam genislik */
+  .view:not(.full):not(:fullscreen) .fsmodes { flex: 1 1 auto; } .view:not(.full):not(:fullscreen) .fsmodes button { flex: 1 1 0; }
+  .view:not(.full):not(:fullscreen) .faces { order: 6; flex-basis: 100%; max-width: none; }   /* telefonda yonler ikinci satirda */
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "chart" "view" "steps"; gap: 0; }
   .view { position: relative; top: auto; height: 70svh; min-height: 420px; margin-top: 16px; }
   .steps ol { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
@@ -200,8 +205,6 @@ body.lock { overflow: hidden; }
 }
 @media (max-width: 560px) {
   .seg button { padding: 0 4px; font-size: var(--k2); }
-  .view:not(.full):not(:fullscreen) .fsmodes { flex: 1 1 auto; } .view:not(.full):not(:fullscreen) .fsmodes button { flex: 1 1 0; }
-  .view:not(.full):not(:fullscreen) .faces { order: 6; flex-basis: 100%; max-width: none; }   /* telefonda yonler ikinci satirda */
   /* dis semasi: dar disler (alt kesiciler 17 px) dokunmak icin kucuktu; sema kenara yaklasir, her dis en az 22 px */
   .chart { margin-inline: -10px; } .arch { gap: 1px; } .arch .mid { margin: 0 2px; } .arch button { min-width: 22px; border-width: 1.5px; }
   /* telefonda kutular kucuk: ust iki satir ve alt satir modelin ustunu daha az kapatir; olcek cubugu sigar */
@@ -338,7 +341,7 @@ const toothOf = f => manifest.teeth.find(t => t.id === `${jawOf(f)}_${TYPES[f % 
 const mirrored = f => sideOf(f) === "sag";
 // yonlendirilmis cercevede mezial yon: sag ust +Y, sag alt -Y; aynada ters
 const mesialSign = f => (jawOf(f) === "ust" ? 1 : -1) * (mirrored(f) ? -1 : 1);
-const nameOf = f => `${jawOf(f) === "ust" ? "Üst" : "Alt"} ${sideOf(f) === "sag" ? "sağ" : "sol"} ${TYPES[f % 10][1]}`;
+const nameOf = f => `${sideOf(f) === "sag" ? "Sağ" : "Sol"} ${jawOf(f) === "ust" ? "üst" : "alt"} ${TYPES[f % 10][1]}`;
 
 // --- three ---
 const canvas = $("view");
