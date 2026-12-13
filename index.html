@@ -266,7 +266,7 @@ body.lock { overflow: hidden; }
       <div class="seg faces" role="group" aria-label="Bakış yönü" id="presets"></div>
       <button type="button" class="icon" id="fs" aria-pressed="false" aria-label="Tam ekran" title="Tam ekran"></button>
     </div>
-    <div class="hint">Sürükle: döndür<br>Tekerlek: yakınlaştır - Sağ tık: kaydır</div>
+    <div class="hint">Sürükleme: döndürme<br>Tekerlek: yakınlaştırma - Sağ tık: kaydırma</div>
     <div class="bar bottom">
       <div class="seg mats" role="group" aria-label="Malzeme" id="mats"></div>
       <button type="button" class="chip" id="lmtog" aria-pressed="false" aria-label="Oluşumlar" title="Oluşumlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>Oluşumlar</span></button>
@@ -297,7 +297,7 @@ const STAGE_INFO = {
 const FLAT = new Set(["blok_cizim", "birinci_kesim_bukkal", "ikinci_kesim_proksimal", "okluzal_kesim", "ara_form", "tuberkul_duzlemleri", "ana_oluklar"]);   // duz yuzlu asamalar
 const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
 const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
-const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle beş görünüşü karşılaştırın; sürükleyerek döndürün. Yüz adları dişe göre değişir: ön dişte bukkal yerine labial, oklüzal yerine insizal; üst dişte lingual yerine palatinal denir. Çizimlerde (PDF) de aynı adlar kullanılır."];
+const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle beş görünüş karşılaştırılır; sürükleyince diş döner. Yüz adları dişe göre değişir: ön dişte bukkal yerine labial, oklüzal yerine insizal; üst dişte lingual yerine palatinal denir. Çizimlerde (PDF) de aynı adlar kullanılır."];
 // FDI ikinci rakam -> veri adi; hucre genisligi icin ortalama kron MD genisligi (mm)
 const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. premolar"],
   ["2_premolar", "2. premolar"], ["1_molar", "1. molar"], ["2_molar", "2. molar"], ["3_molar", "3. molar"]];
@@ -485,7 +485,7 @@ async function show(refit = true) {
   const t = toothOf(fdi); K = kOf(t);
   $("status").hidden = false; $("status").textContent = "Model yükleniyor…";
   let buf;
-  try { buf = await load(t.id); } catch (e) { $("status").textContent = "Model yüklenemedi. Sayfayı yenileyin."; return; }
+  try { buf = await load(t.id); } catch (e) { $("status").textContent = "Model yüklenemedi. Sayfa yenilenmelidir."; return; }
   scene.remove(group); group.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
   group = new THREE.Group(); scene.add(group); meshes = [];
   const k = mode === "full" ? "tek_parca" : `s${stage}`;   // sahnede hep tek model: dis sabit, kamera gider
@@ -709,16 +709,16 @@ addEventListener("hashchange", () => { if (fromHash()) { sync(); show(); } });
 const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 // --- tanitim turu: ilk ziyarette kendiliginden, sonra "Nasil kullanilir?" dugmesiyle ---
 const TOUR = [
-  [".chart", "Diş seçimi", "Şemadaki bir dişe dokunun. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
+  [".chart", "Diş seçimi", "Şemadaki bir dişe dokununca o diş açılır. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
   [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar yontuyu adım adım gösterir."],
-  ["#steplist", "Aşama listesi", "Bir aşamaya dokunun; o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar."],
+  ["#steplist", "Aşama listesi", "Bir aşamaya dokununca o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar."],
   ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu ders kitabı ölçü tablosundakinin 3 katı olacak şekilde büyütülmüştür."],
   ["#presets", "Bakış yönü", "Düğmeler dişe göre adlanır: arka dişte bukkal ve oklüzal, ön dişte labial ve insizal; üst dişte palatinal, alt dişte lingual. Dokununca kamera o yüze döner."],
-  ["canvas#view", "Döndürme ve yakınlaştırma", "Yatay sürükleyince diş dik ekseni çevresinde döner. Dikey sürükleyince öne ya da arkaya devrilir; oklüzalin ötesine de geçer. Diş yana yatmaz. Telefonda iki parmakla yakınlaştırın ve kaydırın; bilgisayarda tekerlek ve sağ tık kullanın."],
-  ["#pager", "Aşamalar arasında geçiş", "Oklarla bir önceki ya da sonraki aşamaya geçin; tam ekranda da çalışır."],
-  ["#mats", "Malzeme", "Modeli alçı, gri ya da kırmızı mum görünümünde izleyin."],
+  ["canvas#view", "Döndürme ve yakınlaştırma", "Yatay sürükleyince diş dik ekseni çevresinde döner. Dikey sürükleyince öne ya da arkaya devrilir; oklüzalin ötesine de geçer. Diş yana yatmaz. Telefonda iki parmakla yakınlaştırılır ve kaydırılır; bilgisayarda tekerlek ve sağ tık kullanılır."],
+  ["#pager", "Aşamalar arasında geçiş", "Oklarla bir önceki ya da sonraki aşamaya geçilir; tam ekranda da çalışır."],
+  ["#mats", "Malzeme", "Model alçı, gri ya da kırmızı mum görünümünde izlenir."],
   ["#lmtog", "Oluşumlar", "Tüberkül, sırt, oluk gibi anatomik oluşumları numaralarla gösterir. Numaraya dokununca adı çıkar."],
-  [".scale", "Ölçek", "Çubuğun boyu yazan ölçü kadardır; yakınlaştırdıkça değişir. Çubuğa cetvel tutun. Çubuk yazan boya gelince model yontu boyundadır. Yonttuğunuz dişi ekrana tutup karşılaştırın."],
+  [".scale", "Ölçek", "Çubuğun boyu yazan ölçü kadardır; yakınlaştırdıkça değişir. Çubuğa cetvel tutulur. Çubuk yazan boya gelince model yontu boyundadır. Yontulan diş ekrana tutulup karşılaştırılır."],
   ["#fs", "Tam ekran", "Modeli tam ekranda açar. Yön düğmeleri sağ kenara geçer."],
   [".dl", "Diş çizimleri", "Beş yönden milimetrik ızgaralı diş çizimlerini PDF olarak indirin. Her sayfadaki QR kod o dişi burada açar."],
 ];
@@ -772,5 +772,5 @@ Promise.all([fetch("data/manifest.json", { cache: "no-cache" }).then(r => r.json
     if (!localStorage.getItem("tur-v1")) { localStorage.setItem(GUNCEL, "1"); setTimeout(tour, 600); }   // yeni ziyaretci: not gosterilmez
     else if (!localStorage.getItem(GUNCEL)) guncelNot();
   } catch (e) {}
-}).catch(() => { $("status").textContent = "Model listesi yüklenemedi. Sayfayı yenileyin."; });
+}).catch(() => { $("status").textContent = "Model listesi yüklenemedi. Sayfa yenilenmelidir."; });
 </script>
