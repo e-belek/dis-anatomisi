@@ -9,7 +9,7 @@ Bağlantıda diş ve aşama seçilebilir: `#16` (bitmiş diş), `#36-a3` (36, 3.
 
 ## Kaynak ve lisans
 
-Diş modelleri: University of Dundee, School of Dentistry, Sketchfab üzerinden
+Diş modelleri: [University of Dundee, School of Dentistry](https://sketchfab.com/DundeeDental), Sketchfab üzerinden
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) lisansıyla.
 Modeller yönlendirilmiş, ölçeklenmiş (her dişin kron ve kök boyu, meziodistal ve bukkolingual genişlikleri ders kitabı ölçü tablosundakinin 3 katı), sol taraf için aynalanmış ve yontu aşamaları bu modellerden türetilmiştir.
 Anatomik işaretler Dundee'nin Sketchfab notlarından alınmıştır.

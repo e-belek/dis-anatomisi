@@ -100,9 +100,6 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .pager button:hover { background: var(--wax-soft); }
 .pager button:disabled { opacity: 0.3; cursor: default; background: transparent; }
 .pager span { font-weight: 800; font-size: var(--k2); padding: 0 6px; white-space: nowrap; } .pager span span { padding: 0; }
-.marks { position: absolute; inset: 0; pointer-events: none; }
-.marks span { position: absolute; transform: translate(-50%, 0); width: 22px; height: 22px; border-radius: 50%; background: var(--panel); border: 2px solid var(--cizgi); color: var(--yazi);
-  font-family: var(--f-mono); font-size: var(--k1); display: grid; place-items: center; }
 .hint { position: absolute; right: 14px; top: 72px; font: 500 var(--k1)/1.45 var(--f-mono); color: var(--soluk); pointer-events: none; text-align: right; }
 .status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--soluk); font-family: var(--f-mono); }
 
@@ -170,7 +167,7 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 #fs { order: 5; }
 .view.full #fs, .view:fullscreen #fs { order: 3; }
 .view.full .tag, .view:fullscreen .tag, .view.full .fsmodes, .view:fullscreen .fsmodes { display: flex; }
-.view.full .tag, .view:fullscreen .tag { display: block; }
+.view.full .tag, .view:fullscreen .tag { display: block; flex: 0 1 auto; margin-right: auto; padding: 8px 11px; border-radius: 9px; background: rgba(21, 20, 31, 0.82); }   /* koyu kutu: baslik modelin ustune gelince de okunur (olcek kutusuyla ayni) */
 /* tam ekranda yonler: sag kenarda dikey, tek harf (B L M D O); ust sira yalniz ad + mod */
 .ab { display: none; }
 .view.full .faces, .view:fullscreen .faces { position: fixed; right: max(10px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%);
@@ -259,7 +256,6 @@ body.lock { overflow: hidden; }
 
   <div class="view sahne">
     <canvas id="view" role="img" aria-label="Dişin 3B modeli"></canvas>
-    <div class="marks" id="marks"></div>
     <div class="lm" id="lm"></div>
     <div class="bar top">
       <div class="tag" id="tag"></div>
@@ -278,7 +274,7 @@ body.lock { overflow: hidden; }
   </div>
 </div>
 
-<footer class="altbilgi">Modeller: University of Dundee, School of Dentistry (CC BY)</footer>
+<footer class="altbilgi">Modeller: <a href="https://sketchfab.com/DundeeDental">University of Dundee, School of Dentistry</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>)</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TrackballControls.js"></script>
@@ -298,7 +294,6 @@ const STAGE_INFO = {
 const FLAT = new Set(["blok_cizim", "birinci_kesim_bukkal", "ikinci_kesim_proksimal", "okluzal_kesim", "ara_form", "tuberkul_duzlemleri", "ana_oluklar"]);   // duz yuzlu asamalar
 const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
 const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
-const ALL_TEXT = ["Tüm aşamalar yan yana", "Bloktan bitmiş dişe kadar her aşama. Bir aşamaya dokunarak tek başına büyük görebilir, okla ileri geri gidebilirsiniz."];
 const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle beş görünüşü karşılaştırın; sürükleyerek döndürün. Yüz adları dişe göre değişir: ön dişte bukkal yerine labial, oklüzal yerine insizal; üst dişte lingual yerine palatinal denir. Çizimlerde (PDF) de aynı adlar kullanılır."];
 // FDI ikinci rakam -> veri adi; hucre genisligi icin ortalama kron MD genisligi (mm)
 const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. küçük azı"],
@@ -462,19 +457,9 @@ function makeMesh(buf, p, mirror, crease = 40, lines = false) {
   return mesh;
 }
 
-// yuz secimi: kamera bukkalde sabit, modeller kendi merkezleri etrafinda doner
-function faceQuat(f) {
-  const s = mesialSign(fdi), e = new THREE.Euler(0, 0, 0, "YXZ");
-  if (f === "lingual") e.z = Math.PI;
-  if (f === "mezial") e.z = s > 0 ? -Math.PI / 2 : Math.PI / 2;
-  if (f === "distal") e.z = s > 0 ? Math.PI / 2 : -Math.PI / 2;
-  if (f === "okluzal") e.y = Math.PI / 2;
-  return new THREE.Quaternion().setFromEuler(e);
-}
-let target = new THREE.Quaternion(), turning = 0, free = false;
-// surukleme baslayinca yon gecisi beklenmez: kamera ve model hemen kullaniciya birakilir, yon dugmesi secimden cikar
+let free = false;
+// surukleme baslayinca yon gecisi beklenmez: kamera hemen kullaniciya birakilir, yon dugmesi secimden cikar
 const serbest = () => {
-  if (turning > 0) { meshes.forEach(m => { m.quaternion.copy(target); settle(m); }); turning = 0; }
   snap = 0; if (!free) { free = true; sync(); }
 };
 controls.addEventListener("start", serbest); canvas.addEventListener("pointerdown", serbest);
@@ -500,20 +485,10 @@ async function show(refit = true) {
   try { buf = await load(t.id); } catch (e) { $("status").textContent = "Model yüklenemedi. Sayfayı yenileyin."; return; }
   scene.remove(group); group.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } });
   group = new THREE.Group(); scene.add(group); meshes = [];
-  const keys = mode === "full" ? ["tek_parca"] : stage ? [`s${stage}`] : Array.from({ length: nStages(t) }, (_, i) => `s${i + 1}`);
-  target = keys.length > 1 ? faceQuat(face) : new THREE.Quaternion();   // tek modelde dis sabit, kamera gider
-  let y = 0;
-  keys.forEach((k, i) => {
-    const m = makeMesh(buf, t.parts[k], mirrored(fdi), FLAT.has(t.parts[k].ad) ? 12 : 40, k === "s1"), /* duz yuzlu asamalar keskin */ bb = m.geometry.boundingBox;
-    const slot = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) + 6;
-    m.position.set(0, y + slot / 2, 0); y += slot;
-    m.quaternion.copy(target); settle(m);
-    m.userData.n = mode === "stages" && !stage ? i + 1 : 0;
-    group.add(m); meshes.push(m);
-  });
-  group.position.y = -y / 2;
+  const k = mode === "full" ? "tek_parca" : `s${stage}`;   // sahnede hep tek model: dis sabit, kamera gider
+  const m = makeMesh(buf, t.parts[k], mirrored(fdi), FLAT.has(t.parts[k].ad) ? 12 : 40, k === "s1");   // duz yuzlu asamalar keskin
+  settle(m); group.add(m); meshes.push(m);
   if (refit) fit();
-  $("marks").innerHTML = meshes.filter(m => m.userData.n).map(m => `<span>${m.userData.n}</span>`).join("");
   // anatomik isaretler: bitmis dis (tam model ya da 7. asama) uzerinde
   lmItems = [];
   const L = LM[t.id], host = (mode === "full" || stage === nStages(t)) ? meshes[0] : null;
@@ -533,26 +508,21 @@ function faceDir(f) {
 // kadraj, modellerin hedef yuz yonelimine gore hesaplanir; animate: kamera yumusakca bu konuma "oturur"
 const homePos = new THREE.Vector3(), homeTgt = new THREE.Vector3(); let snap = 0;
 function fit(animate = false) {
-  const saved = meshes.map(m => [m.quaternion.clone(), m.position.z]);
-  meshes.forEach(m => { m.quaternion.copy(target); settle(m); });
   group.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-  meshes.forEach((m, i) => { m.quaternion.copy(saved[i][0]); m.position.z = saved[i][1]; });
   const s = Math.max(size.x, size.y, size.z);
   zemin.scale.set(size.x + 36, size.y + 36, 1); zemin.position.set(c.x, c.y, 0);
   resize();
   const t = Math.tan(camera.fov * Math.PI / 360);
-  const multi = meshes.length > 1;
-  const dist = multi ? Math.max((size.y + 12) / (2 * t * camera.aspect), (Math.max(size.z, s * 0.6) + 12) / (2 * t)) * 1.45 + size.x * 0.6
-                     : (s + 10) / (2 * t * Math.min(1, camera.aspect)) * 1.4;
+  const dist = (s + 10) / (2 * t * Math.min(1, camera.aspect)) * 1.4;
   homeTgt.set(0, c.y, size.z * 0.48);
-  homePos.copy(homeTgt).addScaledVector(multi ? new THREE.Vector3(1, -0.06, 0.18).normalize() : faceDir(face), dist);
-  if (animate) {   // yorunge gecisi: kamera hedefin etrafinda kuresel koordinatta doner, disin icinden gecmez
+  homePos.copy(homeTgt).addScaledVector(faceDir(face), dist);
+  if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {   // yorunge gecisi ("hareketi azalt" aciksa aninda): kamera hedefin etrafinda kuresel koordinatta doner, disin icinden gecmez
     const sph = v => ({ az: Math.atan2(v.y, v.x), el: Math.atan2(v.z, Math.hypot(v.x, v.y)), r: v.length() });
     const a = sph(camera.position.clone().sub(controls.target)), b = sph(homePos.clone().sub(homeTgt));
     let daz = b.az - a.az; daz = Math.atan2(Math.sin(daz), Math.cos(daz));       // kisa yoldan
     if (Math.abs(Math.abs(daz) - Math.PI) < 0.05) daz = Math.PI;                  // tam karsi yuz: hep ayni yonden dolan
-    snap = { t: 0, a, b, daz, tf: controls.target.clone(), tt: homeTgt.clone() };
+    snap = { t: 0, t0: performance.now(), a, b, daz, tf: controls.target.clone(), tt: homeTgt.clone() };
     return;
   }
   snap = 0; camera.up.set(0, 0, 1); controls.target.copy(homeTgt); camera.position.copy(homePos); controls.update();
@@ -603,12 +573,8 @@ fsMark();
 const v3 = new THREE.Vector3();
 (function loop() {
   if (resize() && meshes.length) fit();  // tabla boyutu degisince (ilk yerlesim, telefon cevirme) yeniden kadrajla
-  if (turning > 0) { // yumusak yuz gecisi
-    turning = Math.max(0, turning - 0.08);
-    meshes.forEach(m => { m.quaternion.slerp(target, turning > 0 ? 0.2 : 1); settle(m); });
-  }
   if (snap) { // yuz dugmesi: kamera hedefin etrafinda yorungeyle yeni yuze gider
-    snap.t = Math.min(1, snap.t + 1 / 32); const e = snap.t < 0.5 ? 2 * snap.t * snap.t : 1 - (-2 * snap.t + 2) ** 2 / 2;
+    snap.t = Math.min(1, (performance.now() - snap.t0) / 350);   /* sureye bagli: 350 ms, obur sitelerle ayni */ const e = snap.t < 0.5 ? 2 * snap.t * snap.t : 1 - (-2 * snap.t + 2) ** 2 / 2;
     const az = snap.a.az + snap.daz * e, el = snap.a.el + (snap.b.el - snap.a.el) * e, rr = snap.a.r + (snap.b.r - snap.a.r) * e;
     camera.up.set(0, 0, 1); controls.target.lerpVectors(snap.tf, snap.tt, e);
     camera.position.set(Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)).multiplyScalar(rr).add(controls.target);
@@ -620,12 +586,6 @@ const v3 = new THREE.Vector3();
     const mm = [1, 2, 5, 10, 20, 50].find(m => m * ppm >= (canvas.clientWidth < 400 ? 24 : 40)) || 100, t = mm + " mm";   // telefonda cubuk kisa: alt satira sigar
     $("olcek").style.width = mm * ppm + "px"; if ($("olcekmm").textContent !== t) $("olcekmm").textContent = t;
   }
-  const w = canvas.clientWidth, h = canvas.clientHeight, spans = $("marks").children; let j = 0;
-  meshes.forEach(m => {
-    if (!m.userData.n) return; const el = spans[j++]; if (!el) return;
-    m.getWorldPosition(v3); v3.z = 0; v3.project(camera);
-    el.style.left = `${(v3.x + 1) / 2 * w}px`; el.style.top = `${Math.min(h - 30, (1 - v3.y) / 2 * h + 10)}px`;
-  });
   placeLm();
   requestAnimationFrame(loop);
 })();
@@ -674,12 +634,12 @@ let stepsFor = "";
 function renderSteps(t) {   // asama listesi disin asama sayisina gore
   if (stepsFor === t.id) return; stepsFor = t.id;
   $("steplist").innerHTML = Array.from({ length: nStages(t) }, (_, i) => [String(i + 1), stageInfo(t, i + 1)[0]])
-    .map(([n, x]) => `<li><button type="button" data-stage="${n}" aria-pressed="false"><span class="n">${n === "0" ? "∑" : n}</span><span>${x}</span></button></li>`).join("");
+    .map(([n, x]) => `<li><button type="button" data-stage="${n}" aria-pressed="false"><span class="n">${n}</span><span>${x}</span></button></li>`).join("");
 }
 function buildSteps() {
-  $("steplist").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { stage = +b.dataset.stage; sync(); show(); } });
+  $("steplist").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { stage = +b.dataset.stage; sync(); show(!free); } });   // kamera elle oynatildiysa asama degisince yerinde kalir
   $("presets").innerHTML = PRESETS.map(([k, t]) => `<button type="button" data-face="${k}" aria-pressed="${k === face}" aria-label="${t}" title="${t}"><span class="fl">${t}</span><span class="ab" aria-hidden="true">${t[0]}</span></button>`).join("");
-  document.querySelectorAll("#presets button").forEach(b => b.addEventListener("click", () => { face = b.dataset.face; free = false; if (meshes.length > 1) { target = faceQuat(face); turning = 1; } fit(true); sync(); }));
+  document.querySelectorAll("#presets button").forEach(b => b.addEventListener("click", () => { face = b.dataset.face; free = false; fit(true); sync(); }));
 }
 function buildTools() {
   $("mats").innerHTML = Object.entries(MATERIALS).map(([k, [t, col]]) =>
@@ -705,16 +665,16 @@ function sync() {
   $("tag").innerHTML = `<b>${fdi}</b>${nameOf(fdi)}<span id="tagad"></span>`;
 
   $("steplist").hidden = mode !== "stages";
-  $("pager").hidden = mode !== "stages";   // Tumu (0) dahil: 0 <-> 1..7 arasinda gezilir
+  $("pager").hidden = mode !== "stages";
   if (mode === "stages") {
-    const pn = $("pname"), ad = stage ? stageInfo(t, stage)[0] : "", tam = stage ? `${stage} - ${ad}` : "Tümü";
+    const pn = $("pname"), ad = stageInfo(t, stage)[0], tam = `${stage} - ${ad}`;
     // asama degisince ad kisa gecisle gelir; dik telefonda tam ekranda kutuda yalniz numara (.kisa), ad ust baslikta (#tagad)
-    if (pn.dataset.ad !== tam) { pn.dataset.ad = tam; pn.innerHTML = stage ? `${stage}<span class="kisa"> / ${N}</span><span class="uzun"> - ${ad}</span>` : "Tümü"; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) pn.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], 160); }
+    if (pn.dataset.ad !== tam) { pn.dataset.ad = tam; pn.innerHTML = `${stage}<span class="kisa"> / ${N}</span><span class="uzun"> - ${ad}</span>`; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) pn.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], 160); }
     $("tagad").textContent = ad;
     $("prev").disabled = stage <= 1; $("next").disabled = stage === N;
   }
-  const d = mode === "full" ? FULL_TEXT : stage ? stageInfo(t, stage) : ALL_TEXT;
-  $("dtitle").textContent = mode === "stages" && stage ? `${stage}. ${d[0]}` : d[0]; $("dtext").textContent = d[1];
+  const d = mode === "full" ? FULL_TEXT : stageInfo(t, stage);
+  $("dtitle").textContent = mode === "stages" ? `${stage}. ${d[0]}` : d[0]; $("dtext").textContent = d[1];
   $("meas").innerHTML = measTable(t);
   const L = LM[t.id], onTooth = mode === "full" || stage === N;
   $("lmlist").innerHTML = L && onTooth ? L.map((e, i) => `<li><b>${i + 1}</b><span>${e.ad}</span></li>`).join("") : "";
@@ -727,12 +687,12 @@ function sync() {
   if (location.hash.slice(1) !== h) history.replaceState(null, "", "#" + h);
 }
 document.querySelectorAll(".modes button, .fsmodes button").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; sync(); show(); }));
-$("prev").addEventListener("click", () => { if (stage > 1) { stage--; sync(); show(stage === 0); } });   // Tumu'ye donunce yeniden kadrajla
-$("next").addEventListener("click", () => { if (stage < nStages(toothOf(fdi))) { stage++; sync(); show(stage === 1); } });
+$("prev").addEventListener("click", () => { if (stage > 1) { stage--; sync(); show(false); } });   // okla gezerken kamera yerinde kalir
+$("next").addEventListener("click", () => { if (stage < nStages(toothOf(fdi))) { stage++; sync(); show(false); } });
 addEventListener("keydown", e => {
   if (mode !== "stages" || e.target.closest("input, textarea")) return;
-  if (e.key === "ArrowRight" && stage < nStages(toothOf(fdi))) { stage++; sync(); show(stage === 1); }
-  if (e.key === "ArrowLeft" && stage > 1) { stage--; sync(); show(stage === 0); }
+  if (e.key === "ArrowRight" && stage < nStages(toothOf(fdi))) { stage++; sync(); show(false); }
+  if (e.key === "ArrowLeft" && stage > 1) { stage--; sync(); show(false); }
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
 new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
