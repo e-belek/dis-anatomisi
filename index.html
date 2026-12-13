@@ -88,7 +88,11 @@ h1 { font-size: 1.75rem; line-height: 1; margin: 0; text-wrap: balance; }
   grid-area: view; position: sticky; top: 72px; align-self: start; height: calc(100dvh - 92px); min-height: 480px;
   border-radius: var(--r); overflow: hidden; }
 canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.pager { position: absolute; left: 50%; bottom: 72px; z-index: 2; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px; }
+/* asama oklari alt cubugun icinde: genis ekranda ayni satirda ortada, dar ekranda cubugun ustunde (disin ustune binmez, bos satir kalmaz) */
+.pager { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 4px; }
+/* ponytail: esik sahnenin kendi genisligine bakar (iki sutunlu duzende sahne ekrandan dar); 660 = dort ogenin yan yana sigdigi en dar olcu */
+.view { container-type: inline-size; }
+@container (max-width: 659px) { .pager { position: absolute; left: 50%; bottom: 62px; margin: 0; transform: translateX(-50%); } }
 .pager button { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; }
 .pager button:hover { background: var(--wax-soft); }
 .pager button:disabled { opacity: 0.3; cursor: default; background: transparent; }
@@ -136,7 +140,7 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
   font: 800 var(--k2) var(--f); color: var(--yazi); white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
 .seg button:hover { background: var(--wax-soft); }
 .seg button[aria-pressed="true"] { background: var(--wax); color: var(--wax-ink); }
-.mats { flex: none; } .mats button { flex: 0 0 auto; }
+.mats { flex: none; } .mats button { flex: 0 0 auto; width: 40px; padding: 0; }   /* yalniz renk; ad title ve aria-label'da */
 .sw { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); }
 .mats button[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--wax-ink); }
 .icon { flex: none; width: 50px; height: 50px; display: grid; place-items: center; cursor: pointer; color: var(--yazi); padding: 0; }
@@ -145,8 +149,10 @@ canvas#view { position: absolute; inset: 0; width: 100%; height: 100%; display: 
 .icon:hover, .chip:hover { background: var(--wax-soft); }
 .icon[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--wax); color: var(--wax-ink); }
 /* olcek cubugu: boyu yakinlastirmayla degisir (izgaranin olcek isini ustlenir) */
-.scale { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font: 500 var(--k1)/1 var(--f-mono); color: var(--soluk); pointer-events: none; white-space: nowrap; }
-.scale i { display: block; height: 7px; box-sizing: border-box; border: 2px solid var(--soluk); border-top: 0; }
+.scale { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font: 500 var(--k1)/1 var(--f-mono); color: var(--yazi); pointer-events: none; white-space: nowrap; padding: 7px 9px; border-radius: 9px; background: rgba(21, 20, 31, 0.82); }
+.scale i { display: block; height: 7px; box-sizing: border-box; border: 2px solid var(--yazi); border-top: 0; }
+/* dik telefonda tam ekran: olcek dikey, yon dugmeleri sutununun hemen altinda (mum modelaj ile ayni) */
+@media (max-width: 560px) and (min-height: 521px) { .view.full .scale, .view:fullscreen .scale { position: fixed; top: calc(50% + 119px); right: max(16px, env(safe-area-inset-right, 0px)); margin: 0; transform-origin: top right; transform: rotate(-90deg) translateY(-100%); } }
 /* tam ekranda hangi dis oldugu kaybolmasin */
 /* tam ekranda ust serit: 1) dis adi (+ genis ekranda sagda mod secici) 2) mod secici (telefonda) 3) bakis yonleri */
 .tag { display: none; flex: 1 1 auto; min-width: 0; font-family: var(--f); font-weight: 800; letter-spacing: -0.02em; font-size: 1.1rem; padding-left: 4px;
@@ -193,7 +199,6 @@ body.lock { overflow: hidden; }
   .view:not(.full):not(:fullscreen) .faces { order: 6; flex-basis: 100%; max-width: none; }   /* telefonda yonler ikinci satirda */
   /* dis semasi: dar disler (alt kesiciler 17 px) dokunmak icin kucuktu; sema kenara yaklasir, her dis en az 22 px */
   .chart { margin-inline: -10px; } .arch { gap: 1px; } .arch .mid { margin: 0 2px; } .arch button { min-width: 22px; border-width: 1.5px; }
-  .mats button { width: 40px; padding: 0; } .mats .t, .scale .t { display: none; }   /* dar ekranda yalniz renk */
   /* telefonda kutular kucuk: ust iki satir ve alt satir modelin ustunu daha az kapatir; olcek cubugu sigar */
   .view:not(.full):not(:fullscreen) .bar { gap: 6px; } .view:not(.full):not(:fullscreen) .seg button { height: 34px; font-size: clamp(10px, 3.2vw, 12px); letter-spacing: -0.02em; }
   .view:not(.full):not(:fullscreen) .faces button { flex: 1 1 auto; padding: 0 2px; }
@@ -256,12 +261,10 @@ body.lock { overflow: hidden; }
       <button type="button" class="icon" id="fs" aria-pressed="false" aria-label="Tam ekran" title="Tam ekran"></button>
     </div>
     <div class="hint">Sürükle: döndür<br>Tekerlek: yakınlaştır - Sağ tık: kaydır</div>
-    <div class="pager" id="pager" hidden>
-      <button type="button" id="prev" aria-label="Önceki aşama">‹</button><span id="pname"></span><button type="button" id="next" aria-label="Sonraki aşama">›</button>
-    </div>
     <div class="bar bottom">
       <div class="seg mats" role="group" aria-label="Malzeme" id="mats"></div>
       <button type="button" class="chip" id="lmtog" aria-pressed="false" aria-label="Oluşumlar" title="Oluşumlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span>Oluşumlar</span></button>
+      <div class="pager" id="pager" hidden><button type="button" id="prev" aria-label="Önceki aşama">‹</button><span id="pname"></span><button type="button" id="next" aria-label="Sonraki aşama">›</button></div>
       <span class="scale" title="Ölçek"><i id="olcek"></i><span id="olcekmm"></span></span>
     </div>
     <div class="status" id="status">Model yükleniyor…</div>
@@ -294,7 +297,7 @@ const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle beş görünüşü karş
 const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. küçük azı"],
   ["2_premolar", "2. küçük azı"], ["1_molar", "1. büyük azı"], ["2_molar", "2. büyük azı"], ["3_molar", "3. büyük azı"]];
 const MD = { ust: [0, 8.5, 6.5, 7.5, 7, 6.5, 10, 9, 8.5], alt: [0, 5, 5.5, 7, 7, 7, 11, 10.5, 10] };
-const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Oklüzal"]];
+const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Oklüzal"]];   // sira mum modelaj ile ayni
 let K = 1.5;     // veri 2:1 -> gosterim; her dis icin kron Wheeler x 3 olacak sekilde show() icinde ayarlanir (olcu.json kron_b, kron_hedef)
 const kOf = t => OLCU[t.id] && OLCU[t.id].kron_b ? OLCU[t.id].kron_hedef / OLCU[t.id].kron_b : 1.5;   // bukkal kron = Wheeler x 3
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -673,7 +676,7 @@ function buildSteps() {
 }
 function buildTools() {
   $("mats").innerHTML = Object.entries(MATERIALS).map(([k, [t, col]]) =>
-    `<button type="button" data-mat="${k}" aria-pressed="${k === material}" aria-label="${t}" title="${t}"><span class="sw" style="background:${col()}"></span><span class="t">${t}</span></button>`).join("");
+    `<button type="button" data-mat="${k}" aria-pressed="${k === material}" aria-label="${t}" title="${t}"><span class="sw" style="background:${col()}"></span></button>`).join("");
   document.querySelectorAll("#mats button").forEach(b => b.addEventListener("click", () => { material = b.dataset.mat; paint(); sync(); }));
   $("lmtog").addEventListener("click", () => { showLm = !showLm; sync(); });
 }
@@ -697,7 +700,8 @@ function sync() {
   $("steplist").hidden = mode !== "stages";
   $("pager").hidden = mode !== "stages";   // Tumu (0) dahil: 0 <-> 1..7 arasinda gezilir
   if (mode === "stages") {
-    $("pname").textContent = stage ? `${stage} - ${stageInfo(t, stage)[0]}` : "Tümü"; $("prev").disabled = stage <= 1; $("next").disabled = stage === N;
+    const pn = $("pname"), ad = stage ? `${stage} - ${stageInfo(t, stage)[0]}` : "Tümü";
+    if (pn.textContent !== ad) { pn.textContent = ad; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) pn.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], 160); }   // asama degisince ad kisa gecisle gelir $("prev").disabled = stage <= 1; $("next").disabled = stage === N;
   }
   const d = mode === "full" ? FULL_TEXT : stage ? stageInfo(t, stage) : ALL_TEXT;
   $("dtitle").textContent = mode === "stages" && stage ? `${stage}. ${d[0]}` : d[0]; $("dtext").textContent = d[1];
