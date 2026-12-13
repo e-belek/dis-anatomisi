@@ -287,7 +287,7 @@ const STAGE_INFO = {
   okluzal_kesim: ["Oklüzal kesim", "Oklüzalden (ön dişlerde insizalden) görülen dış hat boyunca kesilir; kronun bu yöndeki çevresi belirir."],
   ara_form: ["Ara form", "Çizgi ve nokta açıları düz yüzlerle kırılır: kronda eğimler, kökte her kök ayrı ayrı inceltilir; servikal hat yerinde kalır. Arka dişlerde oklüzal tablaya tüberkül tepeleri ve fossa yerleri nokta olarak işaretlenir."],
   yuvarlatma: ["Yuvarlatma", "Çizgi ve nokta açıları yuvarlatılır; bukkal, lingual ve proksimal yüzler (kron ve kök) dışbükey hâle getirilir. Servikal hat proksimalde oklüzale doğru kavis yapar. Arka dişlerde oklüzal tabla, tüberkül yüzleri ve oluklar olduğu gibi kalır; yalnız yan yüzler yuvarlanır."],
-  tuberkul_duzlemleri: ["Tüberkül düzlemleri", "Her tüberkül, tepesi işaretli uçta olan dört yüzlü bir piramit olarak kesilir. Kenarlar mezial ve distal tüberkül sırtları, transvers sırt ve bukkal veya lingual sırttır; yüzler tüberkül eğimleridir. Piramitlerin buluştuğu çizgiler olukların yerini verir."],
+  tuberkul_duzlemleri: ["Tüberkül düzlemleri", "Her tüberkül, tepesi işaretli uçta olan dört yüzlü bir piramit olarak kesilir. Kenarlar mezial ve distal tüberkül sırtları, üçgen sırt ve bukkal veya lingual sırttır; yüzler tüberkül eğimleridir. Piramitlerin buluştuğu çizgiler olukların yerini verir."],
   ana_oluklar: ["Ana oluklar", "Noktaları birleştiren ana oluklar (santral oluk, bukkal ve lingual oluklar) ve fossalar düzlemler üzerine oyulur. Tüberkül yüzleri hâlâ düzdür."],
   anatomik_form: ["Anatomik form", "Arka dişlerde düz tüberkül yüzleri yuvarlanır; sırtlar ve eğimler son biçimini alır, fossalar tamamlanır; işaret noktaları kaybolur. Ön dişlerde singulum ve lingual fossa şekillenir."],
   bitmis_dis: ["Bitmiş diş", "Yüzey düzeltilip parlatılır. Yardımcı oluklar ve çukurcuklar bu aşamada işlenir; bu modellerin yüzeyi düz olduğundan ekranda görünmezler, ders kitabındaki çizimlere göre eklenmelidir."]};
@@ -296,8 +296,8 @@ const nStages = t => Object.keys(t.parts).filter(k => /^s\d+$/.test(k)).length;
 const stageInfo = (t, i) => STAGE_INFO[(t.parts[`s${i}`] || {}).ad] || [`Aşama ${i}`, ""];
 const FULL_TEXT = ["Bitmiş diş", "Yüz düğmeleriyle beş görünüşü karşılaştırın; sürükleyerek döndürün. Yüz adları dişe göre değişir: ön dişte bukkal yerine labial, oklüzal yerine insizal; üst dişte lingual yerine palatinal denir. Çizimlerde (PDF) de aynı adlar kullanılır."];
 // FDI ikinci rakam -> veri adi; hucre genisligi icin ortalama kron MD genisligi (mm)
-const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. küçük azı"],
-  ["2_premolar", "2. küçük azı"], ["1_molar", "1. büyük azı"], ["2_molar", "2. büyük azı"], ["3_molar", "3. büyük azı"]];
+const TYPES = [null, ["santral", "santral kesici"], ["lateral", "lateral kesici"], ["kanin", "kanin"], ["1_premolar", "1. premolar"],
+  ["2_premolar", "2. premolar"], ["1_molar", "1. molar"], ["2_molar", "2. molar"], ["3_molar", "3. molar"]];
 const MD = { ust: [0, 8.5, 6.5, 7.5, 7, 6.5, 10, 9, 8.5], alt: [0, 5, 5.5, 7, 7, 7, 11, 10.5, 10] };
 const PRESETS = [["bukkal", "Bukkal"], ["lingual", "Lingual"], ["mezial", "Mezial"], ["distal", "Distal"], ["okluzal", "Oklüzal"]];   // sira mum modelaj ile ayni
 let K = 1.5;     // veri 2:1 -> gosterim; her dis icin kron Wheeler x 3 olacak sekilde show() icinde ayarlanir (olcu.json kron_b, kron_hedef)
