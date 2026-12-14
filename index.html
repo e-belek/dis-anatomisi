@@ -281,6 +281,7 @@ body.lock { overflow: hidden; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TrackballControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
 <script>
 // asama aciklamalari, dosya adindaki asama adina gore (dis basina asama sayisi degisebilir: ust/alt molar ve premolarda 8, on dislerde 7)
 const STAGE_INFO = {
@@ -475,9 +476,19 @@ $("lm").addEventListener("click", e => {
 canvas.addEventListener("pointerdown", () => $("lm").querySelectorAll(".on").forEach(x => x.classList.remove("on")));
 function settle(m) { const b = new THREE.Box3().setFromObject(m); m.position.z -= b.min.z; }
 
+// veri meshopt ile sikistirilmis (araclar/meshopt_sikistir.mjs): her parca eski duzene (Float32 xyz + Uint16 indis) acilir
+async function meshoptAc(src, parcalar, boyut) {
+  await MeshoptDecoder.ready; const s = new Uint8Array(src), out = new ArrayBuffer(boyut);
+  for (const p of parcalar) {
+    MeshoptDecoder.decodeGltfBuffer(new Uint8Array(out, p.pos, p.nv * 12), p.nv, 12, s.subarray(p.m[0], p.m[0] + p.m[1]), "ATTRIBUTES", "EXPONENTIAL");
+    MeshoptDecoder.decodeGltfBuffer(new Uint8Array(out, p.idx, p.ni * 2), p.ni, 2, s.subarray(p.m[2], p.m[2] + p.m[3]), "TRIANGLES");
+  }
+  return out;
+}
 function load(id) {
-  if (!cache.has(id)) cache.set(id, fetch(`data/${id}.txt`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-    .then(s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0)).buffer));
+  const t = manifest.teeth.find(x => x.id === id);
+  if (!cache.has(id)) cache.set(id, fetch(`data/${id}.mbin`, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => meshoptAc(b, Object.values(t.parts), t.boyut)));
   return cache.get(id);
 }
 
