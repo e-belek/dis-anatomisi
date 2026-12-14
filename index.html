@@ -709,18 +709,18 @@ addEventListener("hashchange", () => { if (fromHash()) { sync(); show(); } });
 const getJSON = u => fetch(u, { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
 // --- tanitim turu: ilk ziyarette kendiliginden, sonra "Nasil kullanilir?" dugmesiyle ---
 const TOUR = [
-  [".chart", "Diş seçimi", "Şemadaki bir dişe dokununca o diş açılır. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
+  [".chart", "Diş seçimi", "Şema, dokunulan dişi açar. Üst sıra üst çene, alt sıra alt çenedir. Şema hastaya karşıdan bakar: hastanın sağı solda."],
   [".fsmodes", "Bitmiş diş ve aşamalar", "Bitmiş diş, dişin son hâlini gösterir. Aşamalar, bloktan bitmiş dişe kadar yontuyu adım adım gösterir."],
   ["#steplist", "Aşama listesi", "Bir aşamaya dokununca o aşamada ne yapıldığı ve kontrol ölçüleri altta yazar."],
-  ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsü ve modeldeki karşılığı. Model, bukkal kron boyu ders kitabı ölçü tablosundakinin 3 katı olacak şekilde büyütülmüştür."],
-  ["#presets", "Bakış yönü", "Düğmeler dişe göre adlanır: arka dişte bukkal ve oklüzal, ön dişte labial ve insizal; üst dişte palatinal, alt dişte lingual. Dokununca kamera o yüze döner."],
-  ["canvas#view", "Döndürme ve yakınlaştırma", "Yatay sürükleyince diş dik ekseni çevresinde döner. Dikey sürükleyince öne ya da arkaya devrilir; oklüzalin ötesine de geçer. Diş yana yatmaz. Telefonda iki parmakla yakınlaştırılır ve kaydırılır; bilgisayarda tekerlek ve sağ tık kullanılır."],
-  ["#pager", "Aşamalar arasında geçiş", "Oklarla bir önceki ya da sonraki aşamaya geçilir; tam ekranda da çalışır."],
-  ["#mats", "Malzeme", "Model alçı, gri ya da kırmızı mum görünümünde izlenir."],
+  ["#meas", "Kontrol ölçüleri", "Gerçek diş ölçüsünü ve modeldeki karşılığını gösterir. Modelin bukkal kron boyu, ders kitabı ölçü tablosundakinin 3 katıdır."],
+  ["#presets", "Bakış yönü", "Düğmelerin adı dişe göre değişir: arka dişte bukkal ve oklüzal, ön dişte labial ve insizal; üst dişte palatinal, alt dişte lingual. Dokununca kamera o yüze döner."],
+  ["canvas#view", "Döndürme ve yakınlaştırma", "Yatay sürükleyince diş dik ekseni çevresinde döner. Dikey sürükleyince öne ya da arkaya devrilir; oklüzalin ötesine de geçer. Diş yana yatmaz. Telefonda iki parmak yakınlaştırır ve kaydırır; bilgisayarda tekerlek yakınlaştırır, sağ tık kaydırır."],
+  ["#pager", "Aşamalar arasında geçiş", "Oklar bir önceki ya da sonraki aşamayı açar; tam ekranda da çalışır."],
+  ["#mats", "Malzeme", "Modeli alçı, gri ya da kırmızı mum görünümüne çevirir."],
   ["#lmtog", "Oluşumlar", "Tüberkül, sırt, oluk gibi anatomik oluşumları numaralarla gösterir. Numaraya dokununca adı çıkar."],
-  [".scale", "Ölçek", "Çubuğun boyu yazan ölçü kadardır; yakınlaştırdıkça değişir. Çubuğa cetvel tutulur. Çubuk yazan boya gelince model yontu boyundadır. Yontulan diş ekrana tutulup karşılaştırılır."],
+  [".scale", "Ölçek", "Çubuğun boyu yazan ölçü kadardır; yakınlaştırdıkça değişir. Cetvelle ölçülen çubuk yazan boydaysa model yontu boyunda görünür; bu boyda ekran, yontulan dişle karşılaştırmaya yarar."],
   ["#fs", "Tam ekran", "Modeli tam ekranda açar. Yön düğmeleri sağ kenara geçer."],
-  [".dl", "Diş çizimleri", "Beş yönden milimetrik ızgaralı diş çizimlerini PDF olarak indirin. Her sayfadaki QR kod o dişi burada açar."],
+  [".dl", "Diş çizimleri", "Beş yönden milimetrik ızgaralı diş çizimlerini PDF olarak indirir. Her sayfadaki QR kod o dişi burada açar."],
 ];
 function tour() {
   // asama listesi ve gecis oklari gorunsun diye tur aşamalar gorunumunde baslar
