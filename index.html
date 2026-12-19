@@ -227,6 +227,9 @@ body.lock { overflow: hidden; }
 .tour .nav button:focus-visible { outline: 2px solid var(--yazi); outline-offset: 2px; }
 .tour .skip { position: absolute; top: 8px; right: 10px; border: 0; background: none; color: var(--soluk); font: inherit; font-size: var(--k2); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* baski: cizim sayfasi kenar boslugu olmadan A4 gercek olcekte (50 mm cetvelle denetlenir) */
+@page cizim { margin: 0; }
+@media print { .baski-cizim { page: cizim; break-before: page; break-after: page; } .baski-cizim img { display: block; width: 210mm; height: 297mm; } .baski-adim .meas { margin: 12px 0; } }
 </style>
 
 <header class="serit"><a class="ev" href="/" aria-label="Ana sayfa">eb</a><a class="site" href="./">dis-anatomisi</a>
@@ -283,6 +286,11 @@ body.lock { overflow: hidden; }
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TrackballControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
 <script>
+// baski: secili disin olculeri ve cizim sayfasi (cizim/FDI.svg, A4 gercek olcek), sonra butun asamalarin metni (ortak/tema.js)
+const cizimOn = new Image();   // cizim onceden yuklenir; yazdirma aninda eklenen resim hazir olur
+const baskiAdimlari = () => { const t = toothOf(fdi); return { baslik: `${fdi} ${nameOf(fdi)}`,
+  ek: `<table class="meas">${measTable(t, true)}</table><div class="baski-cizim"><img src="${cizimOn.src}" alt="${fdi} çizimleri"></div><h2>Yontu aşamaları</h2>`,
+  adimlar: Array.from({ length: nStages(t) }, (_, k) => { const [ad, metin] = stageInfo(t, k + 1); return [`${k + 1}. ${ad}`, { metin }]; }) }; };
 // asama aciklamalari, dosya adindaki asama adina gore (dis basina asama sayisi degisebilir: ust/alt molar ve premolarda 8, on dislerde 7)
 const STAGE_INFO = {
   blok_cizim: ["Blok ve çizim", "Blok, dişin en büyük genişliğine ve boyuna göre hazırlanır. Bukkal yüze bukkalden görülen dış hat, mezial ve distal yüzlere mezialden görülen dış hat çizilir. Orta hat, kronun üçte birlik bölüm çizgileri ve bloğu çevreleyen servikal hat eklenir."],
@@ -625,9 +633,9 @@ function placeLm() {
 const ROWS = { blok: ["Blok (BL × MD × boy)"], boy: ["Toplam boy"], kron_b: ["Kron boyu (bukkal, servikal hatta kadar)"], kok: ["Kök boyu"],
   md_max: ["En büyük meziodistal genişlik"], md_serv: ["Servikal meziodistal genişlik"], bl_max: ["En büyük bukkolingual genişlik"], bl_serv: ["Servikal bukkolingual genişlik"] };
 const STAGE_ROWS = { 1: ["blok", "kron_b", "kok"], 2: ["boy", "kron_b", "md_max", "md_serv"], 3: ["boy", "kron_b", "md_max", "md_serv", "bl_max", "bl_serv"] };
-function measTable(t) {
+function measTable(t, hepsi) {
   const o = OLCU[t.id]; if (!o) return "";
-  const keys = mode === "stages" && STAGE_ROWS[stage] ? STAGE_ROWS[stage] : ["boy", "kron_b", "kok", "md_max", "md_serv", "bl_max", "bl_serv"];
+  const keys = !hepsi && mode === "stages" && STAGE_ROWS[stage] ? STAGE_ROWS[stage] : ["boy", "kron_b", "kok", "md_max", "md_serv", "bl_max", "bl_serv"];
   const f = v => v.toFixed(1).replace(".", ",");
   const cell = (k, x) => k === "blok" ? o.blok.map(v => f(v * x)).join(" × ") : f(o[k] * x);
   return `<caption>Kontrol ölçüleri (mm)</caption><thead><tr><th>Ölçü</th><th>Gerçek</th><th class="k">Model ${Math.abs(o.olcek - Math.round(o.olcek)) < 0.05 ? Math.round(o.olcek) : o.olcek.toFixed(2).replace(".", ",")}:1</th></tr></thead><tbody>` +
@@ -689,7 +697,7 @@ function sync() {
   }
   const d = mode === "full" ? FULL_TEXT : stageInfo(t, stage);
   $("dtitle").textContent = mode === "stages" ? `${stage}. ${d[0]}` : d[0]; $("dtext").textContent = d[1];
-  $("meas").innerHTML = measTable(t);
+  $("meas").innerHTML = measTable(t); cizimOn.src = `cizim/${fdi}.svg`;
   const L = LM[t.id], onTooth = mode === "full" || stage === N;
   $("lmlist").innerHTML = L && onTooth ? L.map((e, i) => `<li><b>${i + 1}</b><span>${e.ad}</span></li>`).join("") : "";
   $("lmnote").textContent = !L ? "Bu dişin işaretleri kaynak modelle eşleşmediği için gösterilmiyor."
